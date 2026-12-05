@@ -1,0 +1,136 @@
+{% extends "admin/layout_admin.html" %}
+
+{% block title %}System Monitoring - Find Hope{% endblock %}
+
+{% block admin_content %}
+<div class="page-header-bar">
+  <div>
+    <h3 class="fw-bold"><i class="fa-solid fa-shield-virus text-primary me-2"></i> System Activity &amp; Audit Logs</h3>
+    <p class="text-muted small mb-0">Immutable tracking of user logins, case modifications, CCTV detections, and police verifications.</p>
+  </div>
+</div>
+
+<div class="panel-card p-2 mb-4">
+  <ul class="nav nav-pills nav-fill gap-2" id="monitorTab" role="tablist">
+    <li class="nav-item">
+      <button class="nav-link active" id="logs-tab" data-bs-toggle="pill" data-bs-target="#logsPane" type="button">
+        <i class="fa-solid fa-list-check me-1"></i> Audit Activity Logs ({{ logs|length }})
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" id="det-tab" data-bs-toggle="pill" data-bs-target="#detPane" type="button">
+        <i class="fa-solid fa-video me-1"></i> AI CCTV Detection Events ({{ detections|length }})
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" id="ver-tab" data-bs-toggle="pill" data-bs-target="#verPane" type="button">
+        <i class="fa-solid fa-user-check me-1"></i> Police Verification Decisions ({{ matches|length }})
+      </button>
+    </li>
+  </ul>
+</div>
+
+<div class="tab-content" id="monitorTabContent">
+  <!-- 1. Audit Logs Pane -->
+  <div class="tab-pane fade show active" id="logsPane">
+    <div class="custom-table-card">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>User</th>
+              <th>Role</th>
+              <th>Action Event</th>
+              <th>Audit Details</th>
+              <th>IP Address</th>
+              <th>Timestamp</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for l in logs %}
+              <tr>
+                <td><code>#{{ l.id }}</code></td>
+                <td><strong class="text-dark">{{ l.user_name }}</strong></td>
+                <td><span class="badge bg-secondary rounded-pill">{{ l.user_role }}</span></td>
+                <td><span class="badge bg-primary rounded-pill">{{ l.action }}</span></td>
+                <td><small class="text-muted">{{ l.details }}</small></td>
+                <td><code>{{ l.ip_address or 'Local/Internal' }}</code></td>
+                <td><small>{{ l.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</small></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. AI Detections Pane -->
+  <div class="tab-pane fade" id="detPane">
+    <div class="custom-table-card">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Face Crop</th>
+              <th>Node</th>
+              <th>Location</th>
+              <th>Timestamp</th>
+              <th>Source</th>
+              <th>Detections</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for d in detections %}
+              <tr>
+                <td>
+                  <img src="/{{ d.crop_face_path }}" onerror="this.src='https://placehold.co/80x80?text=Face'" class="person-thumb" alt="Detected Face">
+                </td>
+                <td><span class="case-id-pill">{{ d.camera.camera_code if d.camera else 'OFFLINE/VIDEO' }}</span></td>
+                <td><small>{{ d.location }}</small></td>
+                <td><small>{{ d.detection_timestamp }}</small></td>
+                <td><span class="badge bg-secondary">{{ d.video_source_type }}</span></td>
+                <td>{{ d.detected_faces_count }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Police Verifications Pane -->
+  <div class="tab-pane fade" id="verPane">
+    <div class="custom-table-card">
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Match ID</th>
+              <th>Missing Person</th>
+              <th>Confidence Score</th>
+              <th>Status</th>
+              <th>Reviewing Officer</th>
+              <th>Officer Justification</th>
+              <th>Verification Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in matches %}
+              <tr>
+                <td><code>#{{ m.id }}</code></td>
+                <td><strong class="text-dark">{{ m.missing_person_name }}</strong></td>
+                <td><span class="similarity-badge">{{ m.similarity_percent }}</span></td>
+                <td><span class="badge-status badge-{{ m.verification_status|replace(' ', '-') }}">{{ m.verification_status }}</span></td>
+                <td>{{ m.verifier_name or 'Under Review' }}</td>
+                <td><small class="text-muted">{{ m.verification_notes or 'Pending review' }}</small></td>
+                <td><small>{{ m.verified_at or m.created_at }}</small></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

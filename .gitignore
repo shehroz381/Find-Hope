@@ -1,0 +1,13 @@
+# Virtual environment & Python bytecode
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Sensitive environment variables
+.env
+.env.local
+
+# OS / temp artifacts
+.DS_Store
+Thumbs.db

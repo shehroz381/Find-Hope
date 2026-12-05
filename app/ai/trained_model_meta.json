@@ -1,0 +1,11 @@
+{
+  "trained_at_utc": "2026-12-05 16:47:33",
+  "active_model": "Facenet512+SFace-Trained",
+  "detector": "YuNet-ONNX",
+  "sface_verified": true,
+  "similarity_threshold": 0.6,
+  "clothing_color_used": false,
+  "trained_or_upgraded_count": 0,
+  "already_synced_or_skipped": 7,
+  "total_missing_persons": 7
+}

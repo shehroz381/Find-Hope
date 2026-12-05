@@ -1,0 +1,133 @@
+{% extends "admin/layout_admin.html" %}
+
+{% block title %}Missing Person Dossiers - Find Hope{% endblock %}
+
+{% block admin_content %}
+<div class="page-header-bar">
+  <div>
+    <h3 class="fw-bold"><i class="fa-solid fa-person-circle-exclamation text-danger me-2"></i> Missing Person Reports Administration</h3>
+    <p class="text-muted small mb-0">Review submitted dossiers, authorize active investigations, and oversee case integrity.</p>
+  </div>
+</div>
+
+<!-- Filter Bar -->
+<div class="panel-card p-3 mb-4">
+  <form method="GET" action="{{ url_for('admin.missing_persons') }}" class="row g-2 align-items-center">
+    <div class="col-md-4">
+      <select class="form-select" name="status" onchange="this.form.submit()">
+        <option value="">All Statuses</option>
+        <option value="Pending" {% if status_filter == 'Pending' %}selected{% endif %}>Pending Review</option>
+        <option value="Active" {% if status_filter == 'Active' %}selected{% endif %}>Active</option>
+        <option value="Under Investigation" {% if status_filter == 'Under Investigation' %}selected{% endif %}>Under Investigation</option>
+        <option value="Found" {% if status_filter == 'Found' %}selected{% endif %}>Found / Resolved</option>
+        <option value="Rejected" {% if status_filter == 'Rejected' %}selected{% endif %}>Rejected</option>
+      </select>
+    </div>
+    <div class="col-md-8 text-md-end">
+      <span class="badge bg-secondary rounded-pill">{{ records|length }} Records Displayed</span>
+    </div>
+  </form>
+</div>
+
+<!-- Table -->
+<div class="custom-table-card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Photo</th>
+          <th>Case Number</th>
+          <th>Name</th>
+          <th>Age / Gender</th>
+          <th>Last Seen Location</th>
+          <th>Reporting Citizen</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if records %}
+          {% for r in records %}
+            <tr>
+              <td>
+                <img src="/{{ r.primary_photo }}" onerror="this.src='https://placehold.co/80x80?text=No+Photo'" class="person-thumb" alt="Missing Person">
+              </td>
+              <td><span class="case-id-pill">{{ r.case_number }}</span></td>
+              <td>
+                <div class="fw-bold text-dark">{{ r.full_name }}</div>
+                <small class="text-muted">{{ r.created_at.strftime('%Y-%m-%d') }}</small>
+              </td>
+              <td>{{ r.age }} yrs &bull; {{ r.gender }}</td>
+              <td><small>{{ r.last_seen_location }}</small></td>
+              <td>
+                <small class="fw-semibold">{{ r.reporter.full_name if r.reporter else 'Citizen' }}</small>
+                <div class="text-muted" style="font-size: 0.72rem;">{{ r.reporter.email if r.reporter else '' }}</div>
+              </td>
+              <td>
+                <span class="badge-status badge-{{ r.status|replace(' ', '-') }}">{{ r.status }}</span>
+              </td>
+              <td>
+                {% if r.status == 'Pending' %}
+                  <div class="d-flex gap-1">
+                    <form method="POST" action="{{ url_for('admin.missing_persons') }}" class="d-inline">
+                      <input type="hidden" name="action" value="approve">
+                      <input type="hidden" name="mp_id" value="{{ r.id }}">
+                      <button type="submit" class="btn btn-success btn-sm"><i class="fa-solid fa-check me-1"></i> Approve</button>
+                    </form>
+                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="rejectReport('{{ r.id }}')">
+                      <i class="fa-solid fa-xmark me-1"></i> Reject
+                    </button>
+                  </div>
+                {% else %}
+                  <a href="{{ url_for('user.track_case', case_number=r.case_number) }}" class="btn btn-outline-primary btn-sm">
+                    <i class="fa-solid fa-eye me-1"></i> Inspect
+                  </a>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="8" class="text-center py-4 text-muted">
+              No missing person records found matching this filter.
+            </td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Reject Reason Modal -->
+<div class="modal fade" id="rejectReportModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form method="POST" action="{{ url_for('admin.missing_persons') }}">
+        <input type="hidden" name="action" value="reject">
+        <input type="hidden" name="mp_id" id="rejectMpId">
+        <div class="modal-header bg-danger text-white">
+          <h5 class="modal-title fw-bold"><i class="fa-solid fa-circle-xmark me-2"></i> Reject Missing Person Report</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <label class="form-label fw-semibold small">Rejection Reason</label>
+          <textarea class="form-control" name="reject_reason" id="rejectReasonInput" rows="3" required placeholder="Please specify why this report is being rejected..."></textarea>
+        </div>
+        <div class="modal-footer bg-light">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-danger fw-semibold">Confirm Rejection</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+function rejectReport(mpId) {
+    document.getElementById('rejectMpId').value = mpId;
+    document.getElementById('rejectReasonInput').value = '';
+    const modal = new bootstrap.Modal(document.getElementById('rejectReportModal'));
+    modal.show();
+}
+</script>
+{% endblock %}

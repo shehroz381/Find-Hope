@@ -1,0 +1,211 @@
+{% extends "police/layout_police.html" %}
+
+{% block title %}Case Dossier - {{ case.case_number }}{% endblock %}
+
+{% block police_content %}
+{% set mp = case.missing_person %}
+<div class="page-header-bar">
+  <div>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+      <a href="{{ url_for('police.cases') }}" class="btn btn-outline-secondary btn-sm">&larr; Back to Cases</a>
+      <span class="case-id-pill">CASE #{{ case.case_number }}</span>
+      <span class="badge-status badge-{{ case.status|replace(' ', '-') }}">{{ case.status }}</span>
+    </div>
+    <h3 class="fw-bold mb-0">Investigation Dossier: {{ mp.full_name }}</h3>
+  </div>
+</div>
+
+<!-- Header Card -->
+<div class="panel-card p-4 mb-4">
+  <div class="row g-4 align-items-center">
+    <div class="col-md-3 text-center">
+      <img src="/{{ mp.primary_photo }}" onerror="this.src='https://placehold.co/200x200?text=No+Photo'" class="img-fluid rounded-4 border shadow-sm" style="max-height: 220px; width: 100%; object-fit: cover;" alt="{{ mp.full_name }}">
+    </div>
+    <div class="col-md-9">
+      <div class="row g-3 small">
+        <div class="col-sm-4">
+          <span class="text-muted">Age / Gender</span>
+          <div class="fw-bold fs-6 text-dark">{{ mp.age }} years &bull; {{ mp.gender }}</div>
+        </div>
+        <div class="col-sm-4">
+          <span class="text-muted">Height / Weight</span>
+          <div class="fw-bold fs-6 text-dark">{{ mp.height or 'N/A' }} / {{ mp.weight or 'N/A' }}</div>
+        </div>
+        <div class="col-sm-4">
+          <span class="text-muted">Blood Group</span>
+          <div class="fw-bold fs-6 text-dark">{{ mp.blood_group or 'Unknown' }}</div>
+        </div>
+        <div class="col-sm-6">
+          <span class="text-muted"><i class="fa-solid fa-location-dot text-danger me-1"></i> Last Seen Location</span>
+          <div class="fw-semibold fs-6 text-dark">{{ mp.last_seen_location }}</div>
+        </div>
+        <div class="col-sm-6">
+          <span class="text-muted"><i class="fa-regular fa-calendar text-primary me-1"></i> Last Seen Date / Time</span>
+          <div class="fw-semibold fs-6 text-dark">{{ mp.last_seen_date }} {% if mp.last_seen_time %}({{ mp.last_seen_time }}){% endif %}</div>
+        </div>
+        <div class="col-12">
+          <span class="text-muted">Physical Appearance &amp; Marks</span>
+          <div class="text-dark">{{ mp.physical_appearance or 'None noted.' }} | Marks: {{ mp.identification_marks or 'None noted.' }}</div>
+        </div>
+        <div class="col-12">
+          <span class="text-muted">Clothing Description</span>
+          <div class="text-dark">{{ mp.clothing_description or 'None noted.' }}</div>
+        </div>
+        <div class="col-12 border-top pt-3 mt-2">
+          <span class="text-muted">Reporting Contact</span>
+          <div class="text-dark">
+            <strong>{{ mp.reporter.full_name if mp.reporter else 'Citizen' }}</strong> (Relationship: {{ mp.relationship or 'Family' }}) &bull;
+            Phone: {{ mp.reporter.phone or 'N/A' }} &bull; Email: {{ mp.reporter.email or 'N/A' }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Left Column: Case Updates & Notes -->
+  <div class="col-lg-7">
+    <!-- Investigation Notes Card -->
+    <div class="panel-card p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold text-primary mb-0"><i class="fa-solid fa-clipboard-check me-2"></i> Detective Investigation Notes</h5>
+      </div>
+
+      <!-- Add Note Form -->
+      <form method="POST" action="{{ url_for('police.case_detail', case_id=case.id) }}" class="mb-4 p-3 bg-light rounded-3 border">
+        <input type="hidden" name="action" value="add_note">
+        <div class="mb-2">
+          <input type="text" class="form-control" name="note_title" required placeholder="Note Subject / Lead Summary...">
+        </div>
+        <div class="mb-2">
+          <textarea class="form-control" name="note_content" rows="2" required placeholder="Confidential details, witness statements, surveillance camera check results..."></textarea>
+        </div>
+        <div class="d-flex justify-content-between align-items-center">
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="is_confidential" id="confidentialCheck">
+            <label class="form-check-label small text-muted" for="confidentialCheck">Confidential Internal Note</label>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm fw-semibold">
+            <i class="fa-solid fa-plus me-1"></i> Add Note
+          </button>
+        </div>
+      </form>
+
+      <!-- Existing Notes -->
+      <div class="d-flex flex-column gap-2">
+        {% if notes %}
+          {% for n in notes %}
+            <div class="p-3 border rounded-3 bg-white">
+              <div class="d-flex justify-content-between align-items-center">
+                <span class="fw-bold text-dark">{{ n.note_title }}</span>
+                {% if n.is_confidential %}
+                  <span class="badge bg-danger rounded-pill">CONFIDENTIAL</span>
+                {% endif %}
+              </div>
+              <p class="small text-muted mb-1 mt-1">{{ n.note_content }}</p>
+              <div class="text-muted" style="font-size: 0.72rem;">
+                Logged by {{ n.officer_name or 'Investigating Officer' }} (Badge: {{ n.badge_number or 'N/A' }}) on {{ n.created_at }}
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted small text-center mb-0 py-2">No notes added yet.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Public Case Updates for Reporting Family -->
+    <div class="panel-card p-4">
+      <h5 class="fw-bold text-primary mb-3"><i class="fa-solid fa-bullhorn me-2"></i> Case Progress Updates (Family Visible)</h5>
+
+      <form method="POST" action="{{ url_for('police.case_detail', case_id=case.id) }}" class="mb-4 p-3 bg-light rounded-3 border">
+        <input type="hidden" name="action" value="add_update">
+        <input type="hidden" name="is_public" value="1">
+        <div class="mb-2">
+          <input type="text" class="form-control" name="update_title" required placeholder="Update Heading (e.g. Area CCTV Scans Completed)">
+        </div>
+        <div class="mb-2">
+          <textarea class="form-control" name="update_description" rows="2" required placeholder="Informative update to be shared with family / reporter..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-info text-white btn-sm fw-semibold">
+          <i class="fa-solid fa-paper-plane me-1"></i> Publish Update to Citizen Portal
+        </button>
+      </form>
+
+      <div class="d-flex flex-column gap-2">
+        {% if updates %}
+          {% for u in updates %}
+            <div class="p-3 border rounded-3">
+              <div class="fw-bold text-dark">{{ u.title }}</div>
+              <p class="small text-muted mb-1 mt-1">{{ u.description }}</p>
+              <small class="text-muted" style="font-size: 0.72rem;">Published on {{ u.created_at }}</small>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted small text-center mb-0 py-2">No public updates published yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Column: Status Control & Matched CCTV Detections -->
+  <div class="col-lg-5">
+    <!-- Status Control Card -->
+    <div class="panel-card p-4 mb-4">
+      <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-sliders text-primary me-2"></i> Update Investigation Status</h5>
+      <form method="POST" action="{{ url_for('police.case_detail', case_id=case.id) }}">
+        <input type="hidden" name="action" value="change_status">
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Case Status</label>
+          <select class="form-select" name="status" required>
+            <option value="Pending" {% if case.status == 'Pending' %}selected{% endif %}>Pending</option>
+            <option value="Active" {% if case.status == 'Active' %}selected{% endif %}>Active</option>
+            <option value="Under Investigation" {% if case.status == 'Under Investigation' %}selected{% endif %}>Under Investigation</option>
+            <option value="Resolved" {% if case.status in ('Resolved', 'Found') %}selected{% endif %}>Resolved / Person Located</option>
+            <option value="Closed" {% if case.status == 'Closed' %}selected{% endif %}>Closed</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Resolution Summary (if resolving)</label>
+          <textarea class="form-control" name="resolution_summary" rows="2" placeholder="Details of how the individual was located or case resolved..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary w-100 fw-semibold">
+          <i class="fa-solid fa-floppy-disk me-1"></i> Save Status Change
+        </button>
+      </form>
+    </div>
+
+    <!-- AI Matches for this Case -->
+    <div class="panel-card p-4">
+      <h5 class="fw-bold text-danger mb-3"><i class="fa-solid fa-video me-2"></i> CCTV Face Detections</h5>
+      {% if matches %}
+        <div class="d-flex flex-column gap-3">
+          {% for m in matches %}
+            <div class="p-3 border rounded-3 bg-light">
+              <div class="d-flex align-items-center gap-3 mb-2">
+                <img src="/{{ m.detected_face_photo }}" onerror="this.src='https://placehold.co/100x100?text=Face'" class="rounded-3 border shadow-sm" style="width: 60px; height: 60px; object-fit: cover;" alt="CCTV Detected Face">
+                <div>
+                  <div class="similarity-badge mb-1">{{ m.similarity_percent }} Confidence</div>
+                  <div class="small fw-bold text-dark">{{ m.location }}</div>
+                  <div class="text-muted" style="font-size: 0.75rem;">Time: {{ m.detection_timestamp }}</div>
+                </div>
+              </div>
+              <div class="d-flex justify-content-between align-items-center border-top pt-2">
+                <span class="badge-status badge-{{ m.verification_status|replace(' ', '-') }}">{{ m.verification_status }}</span>
+                {% if m.verification_status in ('Possible Match', 'Under Police Verification') %}
+                  <button type="button" class="btn btn-outline-primary btn-sm" onclick="openVerifyModal('{{ m.id }}', '{{ mp.full_name }}', '{{ m.similarity_percent }}')">
+                    Verify
+                  </button>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted small text-center mb-0 py-3">No CCTV sightings detected yet for this dossier.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

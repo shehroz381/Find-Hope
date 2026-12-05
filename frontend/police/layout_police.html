@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block layout_body %}
+<!-- Mobile Portal Drawer Header -->
+<div class="portal-mobile-bar d-lg-none d-flex justify-content-between align-items-center">
+  <div class="d-flex align-items-center gap-2">
+    <i class="fa-solid fa-building-shield text-info"></i>
+    <span class="fw-bold small">Police Operations Command</span>
+  </div>
+  <button class="btn btn-sm btn-outline-light py-1 px-2" type="button" data-bs-toggle="collapse" data-bs-target="#policeSidebarMenu" aria-expanded="false" aria-controls="policeSidebarMenu">
+    <i class="fa-solid fa-bars me-1"></i> Menu
+  </button>
+</div>
+
+<div class="dashboard-wrapper">
+  <!-- Police Sidebar -->
+  <aside class="sidebar collapse d-lg-flex" id="policeSidebarMenu">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-icon">
+        <i class="fa-solid fa-building-shield text-info fs-5"></i>
+      </div>
+      <div>
+        <div class="fw-bold fs-6 text-white">Police Operations</div>
+        <div class="small text-white-50" style="font-size: 0.74rem;">Law Enforcement Command</div>
+      </div>
+    </div>
+
+    <ul class="sidebar-nav">
+      <li class="sidebar-section-label">Operations</li>
+      <li class="nav-item">
+        <a href="{{ url_for('police.dashboard') }}" class="nav-link {% if request.endpoint == 'police.dashboard' %}active{% endif %}">
+          <i class="fa-solid fa-gauge-high"></i>
+          <span>Dashboard Overview</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="{{ url_for('police.cases') }}" class="nav-link {% if request.endpoint in ('police.cases', 'police.case_detail') %}active{% endif %}">
+          <i class="fa-solid fa-briefcase"></i>
+          <span>Missing Person Cases</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="{{ url_for('police.ai_alerts') }}" class="nav-link {% if request.endpoint == 'police.ai_alerts' %}active{% endif %}">
+          <i class="fa-solid fa-bell text-warning"></i>
+          <span>AI Matching Alerts</span>
+          {% if unread_notifications_count > 0 %}
+            <span class="badge bg-danger rounded-pill ms-auto">{{ unread_notifications_count }}</span>
+          {% endif %}
+        </a>
+      </li>
+
+      <li class="sidebar-section-label mt-2">Surveillance &amp; AI</li>
+      <li class="nav-item">
+        <a href="{{ url_for('police.found_person') }}" class="nav-link {% if request.endpoint == 'police.found_person' %}active{% endif %}">
+          <i class="fa-solid fa-id-badge text-info"></i>
+          <span>Found Person Check</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="{{ url_for('police.cctv_monitor') }}" class="nav-link {% if request.endpoint == 'police.cctv_monitor' %}active{% endif %}">
+          <i class="fa-solid fa-video text-danger"></i>
+          <span>CCTV Monitoring Hub</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="{{ url_for('police.reports') }}" class="nav-link {% if request.endpoint == 'police.reports' %}active{% endif %}">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>Analytics &amp; Reports</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <span class="user-avatar-circle">{{ current_user.full_name[:1].upper() }}</span>
+        <div class="overflow-hidden">
+          <div class="fw-semibold text-white text-truncate small">{{ current_user.full_name }}</div>
+          {% if current_user.police_profile %}
+            <div class="small text-info text-truncate" style="font-size: 0.72rem;">Badge: {{ current_user.police_profile.badge_number }}</div>
+          {% else %}
+            <div class="small text-white-50 text-truncate" style="font-size: 0.72rem;">Active Officer</div>
+          {% endif %}
+        </div>
+      </div>
+      <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger btn-sm w-100">
+        <i class="fa-solid fa-right-from-bracket me-1"></i> Sign Out
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="main-content">
+    {% block police_content %}{% endblock %}
+  </main>
+</div>
+
+<!-- Verify Match Modal -->
+<div class="modal fade" id="verifyMatchModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title fw-bold"><i class="fa-solid fa-user-check me-2"></i> Police AI Match Verification</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        <input type="hidden" id="modalMatchId">
+        <div class="alert alert-primary bg-primary bg-opacity-10 border-primary border-opacity-25 py-2 px-3 small mb-3">
+          <strong>Person:</strong> <span id="modalMatchPersonName"></span> &bull;
+          <strong>Confidence:</strong> <span id="modalMatchScore" class="badge bg-primary ms-1"></span>
+        </div>
+        <p class="small text-muted mb-3">
+          As an authorized law enforcement officer, visually review the detected face against the registered portrait. Provide verification notes before confirming or rejecting this AI match.
+        </p>
+        <div class="mb-2">
+          <label class="form-label fw-semibold small">Investigation Notes / Justification</label>
+          <textarea class="form-control" id="verifyNotes" rows="3" placeholder="State reasons for confirming or rejecting (e.g. matching facial scar, distinct profile, or false positive)..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer bg-light">
+        <button type="button" class="btn btn-outline-danger" onclick="submitMatchDecision('reject')">
+          <i class="fa-solid fa-xmark me-1"></i> Reject Match
+        </button>
+        <button type="button" class="btn btn-success" onclick="submitMatchDecision('verify')">
+          <i class="fa-solid fa-check-double me-1"></i> Confirm &amp; Verify Match
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/police_dashboard.js') }}"></script>
+{% endblock %}

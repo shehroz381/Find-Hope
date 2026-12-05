@@ -1,0 +1,168 @@
+{% extends "user/layout_user.html" %}
+
+{% block title %}Report Missing Person - Find Hope{% endblock %}
+
+{% block user_content %}
+<div class="page-header-bar">
+  <div>
+    <h3 class="fw-bold"><i class="fa-solid fa-file-circle-plus text-danger me-2"></i> Report Missing Person</h3>
+    <p class="text-muted small mb-0">Fill in accurate information and upload a high-resolution portrait photograph. The AI facial recognition system extracts facial features for CCTV scanning.</p>
+  </div>
+</div>
+
+<form method="POST" action="{{ url_for('user.report_missing') }}" enctype="multipart/form-data" class="needs-validation">
+  <div class="row g-4">
+    <!-- Left Column: Personal Information & Appearance -->
+    <div class="col-lg-8">
+      <!-- 1. Personal Information -->
+      <div class="panel-card p-4 mb-4">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="badge bg-primary rounded-pill px-2 py-1">01</span>
+          <h5 class="fw-bold text-primary mb-0">Personal Information</h5>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small">Full Legal Name <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="full_name" required placeholder="First, middle and last name">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold small">Age <span class="text-danger">*</span></label>
+            <input type="number" class="form-control" name="age" required min="1" max="120" placeholder="e.g. 24">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-semibold small">Gender <span class="text-danger">*</span></label>
+            <select class="form-select" name="gender" required>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small">Height</label>
+            <input type="text" class="form-control" name="height" placeholder="e.g. 5'10&quot; or 178 cm">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small">Weight</label>
+            <input type="text" class="form-control" name="weight" placeholder="e.g. 70 kg or 155 lbs">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label fw-semibold small">Blood Group</label>
+            <select class="form-select" name="blood_group">
+              <option value="">Unknown / Not Disclosed</option>
+              <option value="A+">A+</option>
+              <option value="A-">A-</option>
+              <option value="B+">B+</option>
+              <option value="B-">B-</option>
+              <option value="AB+">AB+</option>
+              <option value="AB-">AB-</option>
+              <option value="O+">O+</option>
+              <option value="O-">O-</option>
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold small">Physical Appearance Description</label>
+            <textarea class="form-control" name="physical_appearance" rows="2" placeholder="Hair color/style, eye color, skin tone, facial hair, build..."></textarea>
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold small">Distinctive Identification Marks</label>
+            <textarea class="form-control" name="identification_marks" rows="2" placeholder="Tattoos, scars, birthmarks, dental braces, glasses, medical implants..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Last Seen Information -->
+      <div class="panel-card p-4 mb-4">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="badge bg-info rounded-pill px-2 py-1">02</span>
+          <h5 class="fw-bold text-primary mb-0">Last Seen Information</h5>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-12">
+            <label class="form-label fw-semibold small">Last Seen Location <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="last_seen_location" required placeholder="Street address, transit hub, landmark, city, state">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small">Last Seen Date <span class="text-danger">*</span></label>
+            <input type="date" class="form-control" name="last_seen_date" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small">Last Seen Time (Approximate)</label>
+            <input type="time" class="form-control" name="last_seen_time">
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold small">Clothing Description</label>
+            <textarea class="form-control" name="clothing_description" rows="2" placeholder="Jacket color, pants, shoes, hat, backpack, jewelry worn when last seen..."></textarea>
+          </div>
+          <div class="col-12">
+            <label class="form-label fw-semibold small">Additional Circumstances / Context</label>
+            <textarea class="form-control" name="additional_information" rows="2" placeholder="Health conditions (e.g. Alzheimer's, diabetes), destination traveling to, last known phone calls..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Reporter / Contact Information -->
+      <div class="panel-card p-4">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="badge bg-dark rounded-pill px-2 py-1">03</span>
+          <h5 class="fw-bold text-primary mb-0">Contact &amp; Reporter Details</h5>
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small">Reporter Name</label>
+            <input type="text" class="form-control bg-light" value="{{ current_user.full_name }}" readonly>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small">Relationship with Missing Person <span class="text-danger">*</span></label>
+            <input type="text" class="form-control" name="relationship" required placeholder="e.g. Parent, Spouse, Sibling, Legal Guardian">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small">Contact Phone Number</label>
+            <input type="text" class="form-control bg-light" value="{{ current_user.phone or '' }}" readonly>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold small">Contact Email Address</label>
+            <input type="email" class="form-control bg-light" value="{{ current_user.email }}" readonly>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Photograph & AI Vectorization Card -->
+    <div class="col-lg-4">
+      <div class="panel-card p-4 sticky-top" style="top: 88px;">
+        <h5 class="fw-bold text-dark mb-2"><i class="fa-solid fa-camera text-primary me-2"></i> Photograph Upload</h5>
+        <p class="small text-muted mb-3">Upload a clear, front-facing photograph without sunglasses or masks. This image is processed by the AI engine to generate facial biometric embeddings.</p>
+
+        <div class="image-preview-box mx-auto mb-3" id="photoPreviewBox" onclick="document.getElementById('photograph').click();">
+          <div class="text-center p-3 preview-placeholder">
+            <i class="fa-solid fa-cloud-arrow-up fa-3x text-primary mb-2"></i>
+            <div class="fw-semibold small">Click to Choose Photo</div>
+            <div class="text-muted" style="font-size: 0.75rem;">JPG, PNG, WebP (Max 32MB)</div>
+          </div>
+          <img id="photoPreviewImg" class="d-none" alt="Selected Photo">
+        </div>
+
+        <input type="file" id="photograph" name="photograph" class="form-control mb-3" accept="image/*" required>
+
+        <div class="p-3 bg-light rounded-3 border small mb-4">
+          <div class="fw-bold text-dark mb-1"><i class="fa-solid fa-circle-check text-success me-1"></i> Portrait Photo Guidelines:</div>
+          <ul class="ps-3 mb-0 text-muted">
+            <li>Front-facing, clear natural lighting.</li>
+            <li>No sunglasses, hats, or face masks.</li>
+            <li>Enables high-accuracy facial surveillance matching.</li>
+          </ul>
+        </div>
+
+        <div class="d-grid gap-2">
+          <button type="submit" class="btn btn-danger py-2 fw-semibold shadow-sm">
+            <i class="fa-solid fa-paper-plane me-2"></i> Submit Missing Person Report
+          </button>
+          <button type="reset" class="btn btn-outline-secondary py-2" onclick="document.getElementById('photoPreviewImg').classList.add('d-none'); document.querySelector('.preview-placeholder').classList.remove('d-none');">
+            <i class="fa-solid fa-rotate-left me-1"></i> Reset Form
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,137 @@
+{% extends "user/layout_user.html" %}
+
+{% block title %}Track Case - Find Hope{% endblock %}
+
+{% block user_content %}
+<div class="page-header-bar">
+  <div>
+    <h3 class="fw-bold"><i class="fa-solid fa-magnifying-glass-location text-primary me-2"></i> Track Case Status</h3>
+    <p class="text-muted small mb-0">Search using a unique Case ID (e.g. MP-2026-2001) or full name to view live investigation progress.</p>
+  </div>
+</div>
+
+<!-- Search Bar -->
+<div class="panel-card p-4 mb-4">
+  <form method="GET" action="{{ url_for('user.track_case') }}" class="row g-2 align-items-center">
+    <div class="col-md-9">
+      <div class="input-group">
+        <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+        <input type="text" class="form-control form-control-lg fs-6 border-start-0" name="case_number" value="{{ case_query }}" required placeholder="Enter Case Number (e.g. MP-2026-2001) or Missing Person Name">
+      </div>
+    </div>
+    <div class="col-md-3">
+      <button type="submit" class="btn btn-primary btn-lg w-100 fs-6 fw-semibold shadow-sm">
+        <i class="fa-solid fa-search me-1"></i> Search Case
+      </button>
+    </div>
+  </form>
+</div>
+
+{% if mp and case %}
+  <!-- Case Dossier Header -->
+  <div class="panel-card p-4 mb-4">
+    <div class="row align-items-center g-4">
+      <div class="col-md-3 text-center">
+        <img src="/{{ mp.primary_photo }}" onerror="this.src='https://placehold.co/180x180?text=No+Photo'" class="img-fluid rounded-4 border shadow-sm" style="max-height: 210px; width: 100%; object-fit: cover;" alt="{{ mp.full_name }}">
+      </div>
+      <div class="col-md-9">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+          <div>
+            <span class="case-id-pill mb-2">CASE #{{ mp.case_number }}</span>
+            <h3 class="fw-bold mb-0">{{ mp.full_name }}</h3>
+          </div>
+          <span class="badge-status fs-6 badge-{{ mp.status|replace(' ', '-') }}">{{ mp.status }}</span>
+        </div>
+        <p class="text-muted small mb-3">
+          <strong>Age:</strong> {{ mp.age }} years &bull;
+          <strong>Gender:</strong> {{ mp.gender }} &bull;
+          <strong>Height:</strong> {{ mp.height or 'N/A' }} &bull;
+          <strong>Weight:</strong> {{ mp.weight or 'N/A' }} &bull;
+          <strong>Blood Group:</strong> {{ mp.blood_group or 'N/A' }}
+        </p>
+
+        <div class="row g-3 small bg-light p-3 rounded-3 border">
+          <div class="col-sm-6">
+            <span class="text-muted"><i class="fa-solid fa-location-dot text-danger me-1"></i> Last Seen Location</span>
+            <div class="fw-semibold text-dark mt-1">{{ mp.last_seen_location }}</div>
+          </div>
+          <div class="col-sm-6">
+            <span class="text-muted"><i class="fa-regular fa-calendar text-primary me-1"></i> Last Seen Date/Time</span>
+            <div class="fw-semibold text-dark mt-1">{{ mp.last_seen_date }} {% if mp.last_seen_time %}({{ mp.last_seen_time }}){% endif %}</div>
+          </div>
+          <div class="col-12">
+            <span class="text-muted"><i class="fa-solid fa-shirt text-secondary me-1"></i> Clothing</span>
+            <div class="text-dark mt-1">{{ mp.clothing_description or 'No clothing details recorded.' }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Left: Investigation Updates Timeline -->
+    <div class="col-lg-7">
+      <div class="panel-card p-4 h-100">
+        <h5 class="fw-bold text-primary mb-3"><i class="fa-solid fa-timeline me-2"></i> Investigation Progress Timeline</h5>
+        {% if updates %}
+          <div class="d-flex flex-column gap-3 border-start border-2 border-primary ps-4 ms-2">
+            {% for u in updates %}
+              <div class="position-relative p-3 bg-light rounded-3 border">
+                <span class="position-absolute translate-middle-x bg-primary rounded-circle" style="left: -29px; top: 18px; width: 14px; height: 14px; border: 3px solid #fff;"></span>
+                <div class="fw-bold text-dark">{{ u.title }}</div>
+                <div class="text-muted small mt-1">{{ u.description }}</div>
+                <div class="text-muted mt-2" style="font-size: 0.75rem;">
+                  <i class="fa-regular fa-clock me-1"></i> {{ u.created_at.strftime('%B %d, %Y at %I:%M %p') }}
+                  &bull; Published by: {{ u.author_name or 'Investigating Unit' }}
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted small mb-0 py-3 text-center">No official investigation updates published for this case yet.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Right: CCTV Match Detections Shared with Citizen -->
+    <div class="col-lg-5">
+      <div class="panel-card p-4 h-100">
+        <h5 class="fw-bold text-danger mb-3"><i class="fa-solid fa-video me-2"></i> CCTV Surveillance Sightings</h5>
+        {% if matches %}
+          <div class="d-flex flex-column gap-3">
+            {% for m in matches %}
+              <div class="p-3 bg-light border rounded-3">
+                <div class="d-flex align-items-center gap-3 mb-2">
+                  <img src="/{{ m.detected_face_photo }}" onerror="this.src='https://placehold.co/100x100?text=Face'" class="rounded-3 border shadow-sm" style="width: 54px; height: 54px; object-fit: cover;" alt="CCTV Detected Face">
+                  <div>
+                    <div class="similarity-badge mb-1">{{ m.similarity_percent }} Match Score</div>
+                    <div class="small fw-bold text-dark"><i class="fa-solid fa-location-dot text-danger me-1"></i> {{ m.location }}</div>
+                  </div>
+                </div>
+                <div class="small text-muted"><i class="fa-regular fa-clock me-1"></i> Recorded: {{ m.detection_timestamp }}</div>
+                <div class="mt-2">
+                  <span class="badge-status badge-{{ m.verification_status|replace(' ', '-') }}">{{ m.verification_status }}</span>
+                </div>
+                {% if m.verification_notes %}
+                  <div class="alert alert-secondary py-1 px-2 small mt-2 mb-0" style="font-size: 0.8rem;">
+                    <strong>Police Note:</strong> {{ m.verification_notes }}
+                  </div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted small mb-0 py-3 text-center">No CCTV facial detections have matched this case profile yet. Cameras are actively scanning.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+{% elif case_query %}
+  <div class="panel-card p-5 text-center">
+    <i class="fa-solid fa-triangle-exclamation fa-3x text-warning mb-3"></i>
+    <h4 class="fw-bold">No Case Records Found</h4>
+    <p class="text-muted mb-0">We could not locate any missing person records matching "<strong>{{ case_query }}</strong>". Please double check your case number or contact support.</p>
+  </div>
+{% endif %}
+{% endblock %}

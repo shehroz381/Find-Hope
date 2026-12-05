@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block layout_body %}
+<!-- Mobile Portal Drawer Header -->
+<div class="portal-mobile-bar d-lg-none d-flex justify-content-between align-items-center">
+  <div class="d-flex align-items-center gap-2">
+    <i class="fa-solid fa-user-shield text-info"></i>
+    <span class="fw-bold small">Citizen &amp; Family Portal</span>
+  </div>
+  <button class="btn btn-sm btn-outline-light py-1 px-2" type="button" data-bs-toggle="collapse" data-bs-target="#userSidebarMenu" aria-expanded="false" aria-controls="userSidebarMenu">
+    <i class="fa-solid fa-bars me-1"></i> Menu
+  </button>
+</div>
+
+<div class="dashboard-wrapper">
+  <!-- User Sidebar -->
+  <aside class="sidebar collapse d-lg-flex" id="userSidebarMenu">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-icon">
+        <i class="fa-solid fa-user-shield text-info fs-5"></i>
+      </div>
+      <div>
+        <div class="fw-bold fs-6 text-white">Citizen Portal</div>
+        <div class="small text-white-50" style="font-size: 0.74rem;">Family &amp; Public Services</div>
+      </div>
+    </div>
+
+    <ul class="sidebar-nav">
+      <li class="sidebar-section-label">Case Management</li>
+      <li class="nav-item">
+        <a href="{{ url_for('user.dashboard') }}" class="nav-link {% if request.endpoint == 'user.dashboard' %}active{% endif %}">
+          <i class="fa-solid fa-table-columns"></i>
+          <span>Dashboard Overview</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="{{ url_for('user.my_reports') }}" class="nav-link {% if request.endpoint == 'user.my_reports' %}active{% endif %}">
+          <i class="fa-solid fa-folder-open"></i>
+          <span>My Reports</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="{{ url_for('user.report_missing') }}" class="nav-link {% if request.endpoint == 'user.report_missing' %}active{% endif %}">
+          <i class="fa-solid fa-file-circle-plus text-warning"></i>
+          <span>Report Missing Person</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="{{ url_for('user.track_case') }}" class="nav-link {% if request.endpoint == 'user.track_case' %}active{% endif %}">
+          <i class="fa-solid fa-magnifying-glass-location"></i>
+          <span>Track Case</span>
+        </a>
+      </li>
+
+      <li class="sidebar-section-label mt-2">Account &amp; Alerts</li>
+      <li class="nav-item">
+        <a href="{{ url_for('user.notifications') }}" class="nav-link {% if request.endpoint == 'user.notifications' %}active{% endif %}">
+          <i class="fa-solid fa-bell"></i>
+          <span>Notifications</span>
+          {% if unread_notifications_count > 0 %}
+            <span class="badge bg-danger rounded-pill ms-auto">{{ unread_notifications_count }}</span>
+          {% endif %}
+        </a>
+      </li>
+      <li class="nav-item">
+        <a href="{{ url_for('user.profile') }}" class="nav-link {% if request.endpoint == 'user.profile' %}active{% endif %}">
+          <i class="fa-solid fa-id-card"></i>
+          <span>Profile Management</span>
+        </a>
+      </li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <span class="user-avatar-circle">{{ current_user.full_name[:1].upper() }}</span>
+        <div class="overflow-hidden">
+          <div class="small text-white-50" style="font-size: 0.7rem;">Signed in as</div>
+          <div class="fw-semibold text-white text-truncate small">{{ current_user.full_name }}</div>
+        </div>
+      </div>
+      <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger btn-sm w-100">
+        <i class="fa-solid fa-right-from-bracket me-1"></i> Sign Out
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <main class="main-content">
+    {% block user_content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% extends "user/layout_user.html" %}
+
+{% block title %}User Profile - Find Hope{% endblock %}
+
+{% block user_content %}
+<div class="page-header-bar">
+  <div>
+    <h3 class="fw-bold"><i class="fa-solid fa-id-card text-primary me-2"></i> Profile Management</h3>
+    <p class="text-muted small mb-0">Update your account credentials and personal contact information.</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <!-- Personal Information Card -->
+    <div class="panel-card p-4 mb-4">
+      <h5 class="fw-bold mb-3"><i class="fa-solid fa-user-pen text-primary me-2"></i> Personal Details</h5>
+      <form method="POST" action="{{ url_for('user.profile') }}">
+        <input type="hidden" name="action" value="update_info">
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Full Legal Name</label>
+          <input type="text" class="form-control" name="full_name" value="{{ current_user.full_name }}" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Email Address (Account Identifier)</label>
+          <input type="email" class="form-control bg-light" value="{{ current_user.email }}" readonly disabled>
+          <div class="form-text small">Email cannot be changed directly for audit integrity.</div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Contact Phone Number</label>
+          <input type="text" class="form-control" name="phone" value="{{ current_user.phone or '' }}" placeholder="+1 (555) 000-0000">
+        </div>
+        <div class="mb-4">
+          <label class="form-label fw-semibold small">Mailing / Residential Address</label>
+          <textarea class="form-control" name="address" rows="3">{{ current_user.address or '' }}</textarea>
+        </div>
+        <button type="submit" class="btn btn-primary fw-semibold px-4 shadow-sm">
+          <i class="fa-solid fa-floppy-disk me-1"></i> Save Changes
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <!-- Password Change Card -->
+    <div class="panel-card p-4 mb-4">
+      <h5 class="fw-bold mb-3"><i class="fa-solid fa-lock text-danger me-2"></i> Security &amp; Password</h5>
+      <form method="POST" action="{{ url_for('user.profile') }}">
+        <input type="hidden" name="action" value="change_password">
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Current Password</label>
+          <input type="password" class="form-control" name="current_password" required placeholder="••••••••">
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">New Password</label>
+          <input type="password" class="form-control" name="new_password" required minlength="6" placeholder="At least 6 characters">
+        </div>
+        <div class="mb-4">
+          <label class="form-label fw-semibold small">Confirm New Password</label>
+          <input type="password" class="form-control" name="confirm_password" required minlength="6" placeholder="Confirm password">
+        </div>
+        <button type="submit" class="btn btn-danger fw-semibold px-4 shadow-sm">
+          <i class="fa-solid fa-key me-1"></i> Update Password
+        </button>
+      </form>
+    </div>
+
+    <!-- Account Details Card -->
+    <div class="panel-card p-4 bg-white">
+      <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-shield me-2 text-primary"></i> Account Summary</h6>
+      <div class="d-flex justify-content-between py-2 border-bottom small">
+        <span class="text-muted">Account Role:</span>
+        <span class="badge bg-primary text-uppercase">{{ current_user.role }}</span>
+      </div>
+      <div class="d-flex justify-content-between py-2 border-bottom small">
+        <span class="text-muted">Account Status:</span>
+        <span class="badge bg-success">Active &bull; Verified</span>
+      </div>
+      <div class="d-flex justify-content-between py-2 small">
+        <span class="text-muted">Member Since:</span>
+        <span class="text-dark fw-semibold">{{ current_user.created_at.strftime('%B %d, %Y') }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

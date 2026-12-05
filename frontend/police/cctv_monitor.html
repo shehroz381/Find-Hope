@@ -1,0 +1,424 @@
+{% extends "police/layout_police.html" %}
+
+{% block title %}CCTV Surveillance Hub - Find Hope{% endblock %}
+
+{% block police_content %}
+<div class="page-header-bar mb-3">
+  <div>
+    <h3 class="fw-bold"><i class="fa-solid fa-video text-danger me-2"></i> CCTV Surveillance &amp; AI Biometric Hub</h3>
+    <p class="text-muted small mb-0">Live laptop camera biometric surveillance, continuous facial recognition, and network CCTV monitoring.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <button type="button" class="btn btn-outline-primary btn-sm fw-semibold" id="btnToggleAudio" onclick="toggleAudioAlarm()">
+      <i class="fa-solid fa-volume-high me-1"></i> Alert Chime: <span id="audioStateText">ON</span>
+    </button>
+  </div>
+</div>
+
+<!-- Mode Switcher: Laptop Camera vs Network Cameras -->
+<div class="panel-card p-2 mb-4">
+  <ul class="nav nav-pills nav-fill gap-2" id="cctvModeTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+      <button class="nav-link active fw-bold py-2 d-flex align-items-center justify-content-center gap-2" id="laptop-cam-tab" data-bs-toggle="tab" data-bs-target="#laptop-cam-panel" type="button" role="tab" onclick="switchMode('webcam')">
+        <i class="fa-solid fa-laptop fs-5"></i>
+        <span>Laptop Built-in Camera (Live Biometric Scanner)</span>
+        <span class="badge bg-danger rounded-pill px-2 py-1 ms-1">Recommended</span>
+      </button>
+    </li>
+    <li class="nav-item" role="presentation">
+      <button class="nav-link fw-bold py-2 d-flex align-items-center justify-content-center gap-2" id="network-cam-tab" data-bs-toggle="tab" data-bs-target="#network-cam-panel" type="button" role="tab" onclick="switchMode('network')">
+        <i class="fa-solid fa-network-wired fs-5"></i>
+        <span>Network Surveillance Nodes &amp; Camera IDs</span>
+      </button>
+    </li>
+  </ul>
+</div>
+
+<!-- Tab Content -->
+<div class="tab-content" id="cctvTabContent">
+
+  <!-- TAB 1: Laptop Built-in Camera -->
+  <div class="tab-pane fade show active" id="laptop-cam-panel" role="tabpanel">
+    <div class="row g-4 mb-4">
+      <!-- Left Column: Camera Controls & Biometric Telemetry -->
+      <div class="col-lg-4">
+        <!-- Live Camera Controller Card -->
+        <div class="panel-card p-3 mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-camera text-primary me-2"></i> Camera Controller</h6>
+            <span id="webcamStatusBadge" class="badge bg-secondary rounded-pill">Camera Inactive</span>
+          </div>
+
+          <p class="small text-muted mb-3">
+            Activates your laptop's built-in camera with persistent background AI tracking. Continues scanning across all pages until you manually click Deactivate.
+          </p>
+
+          <!-- Camera Device Selector -->
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-muted">Camera Source</label>
+            <div class="input-group input-group-sm">
+              <select id="webcamDeviceSelect" class="form-select form-select-sm">
+                <option value="0">Auto: Laptop Built-in Camera (Device 0)</option>
+              </select>
+              <button type="button" class="btn btn-outline-secondary" onclick="refreshCameraDevices()" title="Refresh camera list">
+                <i class="fa-solid fa-rotate"></i>
+              </button>
+            </div>
+          </div>
+
+          <div id="webcamErrorAlert" class="alert alert-danger py-2 px-3 small d-none mb-3"></div>
+
+          <div class="d-grid gap-2 mb-3">
+            <button type="button" id="btnStartWebcam" class="btn btn-success fw-bold py-2 shadow-sm d-flex align-items-center justify-content-center gap-2" onclick="startLaptopCamera()">
+              <i class="fa-solid fa-play"></i>
+              <span>Activate Laptop Camera</span>
+            </button>
+            <button type="button" id="btnStopWebcam" class="btn btn-outline-danger fw-bold py-2 d-none d-flex align-items-center justify-content-center gap-2" onclick="stopLaptopCamera()">
+              <i class="fa-solid fa-stop"></i>
+              <span>Deactivate Camera</span>
+            </button>
+          </div>
+
+          <!-- Location Tag for this station -->
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-muted">Surveillance Station / Location Tag</label>
+            <input type="text" id="webcamLocationTag" class="form-control form-control-sm" value="Mobile Command - Laptop Built-in Camera">
+          </div>
+
+          <!-- Live Telemetry Box -->
+          <div class="p-3 bg-light rounded-3 border">
+            <h6 class="small fw-bold text-dark text-uppercase mb-2"><i class="fa-solid fa-chart-simple text-info me-1"></i> Live Scan Telemetry</h6>
+            <div class="d-flex justify-content-between small text-muted mb-1">
+              <span>Scan Status:</span>
+              <strong id="telemetryStatus" class="text-secondary">Standby</strong>
+            </div>
+            <div class="d-flex justify-content-between small text-muted mb-1">
+              <span>Faces in Frame:</span>
+              <strong id="telemetryFaceCount" class="text-dark">0</strong>
+            </div>
+            <div class="d-flex justify-content-between small text-muted mb-1">
+              <span>Biometric Scans Run:</span>
+              <strong id="telemetryScanCount" class="text-dark">0</strong>
+            </div>
+            <div class="d-flex justify-content-between small text-muted mb-1">
+              <span>Matches Detected (&ge;60%):</span>
+              <strong id="telemetryMatchCount" class="text-danger fw-bold">0</strong>
+            </div>
+            <div class="d-flex justify-content-between small text-muted">
+              <span>Alert Broadcast:</span>
+              <span class="badge bg-success-subtle text-success">Police + Family + Admin</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Instructions Card -->
+        <div class="panel-card p-3">
+          <h6 class="fw-bold text-dark mb-2"><i class="fa-solid fa-circle-question text-info me-2"></i> How Persistent Tracking Works</h6>
+          <ol class="small text-muted ps-3 mb-0" style="line-height: 1.65;">
+            <li>Click <strong>"Activate Laptop Camera"</strong> to start continuous neural face recognition.</li>
+            <li>The camera stays <strong>active across all sections</strong> (Dashboard, AI Alerts, Cases) until you click <strong>Deactivate Camera</strong>.</li>
+            <li>Only genuine facial matches meeting <strong>&ge; 60% biometric confidence</strong> trigger alerts, save evidence photos, and chime.</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- Right Column: Live Laptop Camera Viewport with Persistent AI Stream & HUD -->
+      <div class="col-lg-8">
+        <div class="panel-card p-3">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <span class="badge bg-danger rounded-pill mb-1"><span class="live-pulse-dot me-1"></span> LIVE WEBCAM FEED</span>
+              <h5 class="fw-bold mb-0 text-dark">Laptop Built-in Camera</h5>
+              <small class="text-muted" id="activeWebcamLocation">Mobile Command Unit / Officer Terminal</small>
+            </div>
+            <div class="text-end">
+              <span class="badge bg-primary px-3 py-2 rounded-pill"><i class="fa-solid fa-microchip me-1"></i> Facenet512 + SFace Active</span>
+            </div>
+          </div>
+
+          <!-- Live Video Viewport Container -->
+          <div class="webcam-hud-container mb-3" id="webcamViewerBox">
+            <!-- Standby Placeholder when camera is inactive -->
+            <div id="webcamStandby" class="webcam-standby-screen">
+              <div class="brand-icon-wrap mb-3" style="width: 56px; height: 56px;">
+                <i class="fa-solid fa-camera text-white fs-3"></i>
+              </div>
+              <h5 class="fw-bold text-white mb-2">Laptop Camera is Inactive</h5>
+              <p class="small text-white-50 mb-3" style="max-width: 380px;">
+                Click the activate button below to turn on your laptop's built-in camera and run continuous background AI face tracking.
+              </p>
+              <button type="button" class="btn btn-primary fw-bold px-4 py-2 shadow rounded-pill" onclick="startLaptopCamera()">
+                <i class="fa-solid fa-power-off me-2"></i> Turn On Laptop Camera
+              </button>
+            </div>
+
+            <!-- Persistent Live MJPEG Stream Element -->
+            <img id="laptopStreamFeed" class="cctv-stream-feed d-none" alt="Live Laptop Camera Stream" />
+
+            <!-- Top HUD Telemetry -->
+            <div class="webcam-telemetry-top">
+              <div class="hud-pill danger">
+                <span class="live-pulse-dot me-1"></span> LIVE REC [PERSISTENT CAMERA]
+              </div>
+              <div class="hud-pill">
+                AI SCAN: <span id="hudScanStatus" class="text-info fw-bold">STANDBY</span>
+              </div>
+            </div>
+
+            <!-- Bottom HUD Telemetry -->
+            <div class="webcam-telemetry-bottom">
+              <div class="hud-pill">
+                FPS: <span id="hudFps">25</span> | RES: <span id="hudResolution">640x480</span>
+              </div>
+              <div class="hud-pill" id="hudFaceAlertPill">
+                TARGETS: <span id="hudFaceCount">0 DETECTED</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Status Banner -->
+          <div class="alert alert-light border py-2 small mb-0 d-flex flex-wrap gap-2 justify-content-between align-items-center">
+            <span><i class="fa-solid fa-shield-halved text-primary me-2"></i> Persistent neural scans continue across navigation until you manually deactivate the camera.</span>
+            <span class="badge bg-dark rounded-pill">Threshold: 60% Facial Confidence</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: Network CCTV Camera Nodes & Video File Ingestion -->
+  <div class="tab-pane fade" id="network-cam-panel" role="tabpanel">
+    <div class="row g-4 mb-4">
+      <!-- Left Column: Camera Node Selector & Controls -->
+      <div class="col-lg-4">
+        <!-- Connect by Camera ID + Camera Network List -->
+        <div class="panel-card p-3 mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-network-wired text-primary me-2"></i> Surveillance Nodes</h6>
+            <span class="badge bg-secondary rounded-pill">{{ cameras|length }} Available</span>
+          </div>
+
+          <!-- Connect by Camera ID / Code -->
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-muted">Connect Camera by ID or Code</label>
+            <div class="input-group input-group-sm">
+              <input type="text" id="connectCameraIdInput" class="form-control" placeholder="e.g. 2, CAM-TS-01, or USB ID 0">
+              <button type="button" class="btn btn-primary fw-semibold" onclick="connectCameraById()">
+                <i class="fa-solid fa-plug me-1"></i> Connect
+              </button>
+            </div>
+            <div id="connectCameraFeedback" class="small mt-1 d-none"></div>
+          </div>
+
+          <div class="list-group list-group-flush border rounded-3" style="max-height: 280px; overflow-y: auto;">
+            {% for c in cameras %}
+              {% set is_default_net = (default_network_camera and c.id == default_network_camera.id) %}
+              <button type="button" class="list-group-item list-group-item-action camera-list-item {% if is_default_net %}active{% endif %}" id="cam-item-{{ c.id }}" onclick="selectCamera('{{ c.id }}', '{{ c.camera_name }}', '{{ c.location_name }}', '{{ c.rtsp_url }}')">
+                <div class="d-flex justify-content-between align-items-center">
+                  <strong class="small">ID #{{ c.id }} &bull; {{ c.camera_code }}</strong>
+                  <span class="badge bg-{{ 'success' if c.status == 'Online' else ('danger' if c.status == 'Monitoring' else 'secondary') }}">{{ c.status }}</span>
+                </div>
+                <div class="small text-truncate mt-1">{{ c.camera_name }}</div>
+                <small class="text-muted text-truncate d-block">{{ c.location_name }}</small>
+              </button>
+            {% endfor %}
+          </div>
+
+          <!-- Monitoring Control Buttons -->
+          <div class="d-flex gap-2 mt-3">
+            <button type="button" class="btn btn-danger btn-sm flex-fill fw-semibold" onclick="startCameraMonitoring()">
+              <i class="fa-solid fa-play me-1"></i> Start Monitoring
+            </button>
+            <button type="button" class="btn btn-outline-secondary btn-sm flex-fill fw-semibold" onclick="stopCameraMonitoring()">
+              <i class="fa-solid fa-stop me-1"></i> Stop Monitoring
+            </button>
+          </div>
+        </div>
+
+        <!-- Recorded Video Footage Analysis Card -->
+        <div class="panel-card p-3">
+          <h6 class="fw-bold text-dark mb-2"><i class="fa-solid fa-film text-warning me-2"></i> Ingest Recorded CCTV Footage</h6>
+          <p class="small text-muted mb-3">Upload forensic CCTV video files (MP4, AVI, MOV). The system samples frames, detects faces, and checks active missing person embeddings.</p>
+
+          <form id="videoUploadForm">
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Video File</label>
+              <input type="file" name="video" class="form-control form-control-sm" accept="video/*" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Location / Surveillance Point</label>
+              <input type="text" name="location" class="form-control form-control-sm" required placeholder="e.g. Subway Station Platform 4">
+            </div>
+
+            <div id="videoProcessingProgress" class="d-none mb-3">
+              <div class="d-flex align-items-center gap-2 mb-1">
+                <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                <span id="videoProcessingStatus" class="small fw-semibold text-primary">Processing frames...</span>
+              </div>
+              <div class="progress" style="height: 6px;">
+                <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary" style="width: 100%"></div>
+              </div>
+            </div>
+
+            <button type="submit" id="uploadVideoBtn" class="btn btn-primary btn-sm w-100 fw-semibold">
+              <i class="fa-solid fa-upload me-1"></i> Process Recorded Video
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Right Column: Live Stream Viewer & Selected Telemetry -->
+      <div class="col-lg-8">
+        <div class="panel-card p-3">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <span class="badge bg-danger rounded-pill mb-1"><span class="live-pulse-dot me-1"></span> LIVE SURVEILLANCE FEED</span>
+              <h5 class="fw-bold mb-0 text-dark" id="activeCamName">{{ default_network_camera.camera_name if default_network_camera else 'No Camera Selected' }}</h5>
+              <small class="text-muted" id="activeCamLocation">{{ default_network_camera.location_name if default_network_camera else 'N/A' }}</small>
+            </div>
+            <div class="text-end">
+              <span class="badge bg-primary px-3 py-2 rounded-pill">AI Face Matcher: Active (&ge;60%)</span>
+            </div>
+          </div>
+
+          <!-- Live Stream Player (lazy-loaded only when Tab 2 is active so laptop webcam is never locked on load) -->
+          <div class="cctv-player-container rounded-3 mb-3 position-relative">
+            <div id="networkStreamStandby" class="webcam-standby-screen">
+              <div class="brand-icon-wrap mb-3" style="width: 52px; height: 52px;">
+                <i class="fa-solid fa-satellite-dish text-white fs-4"></i>
+              </div>
+              <h6 class="fw-bold text-white mb-1">Select a Camera Node or Enter a Camera ID</h6>
+              <p class="small text-white-50 mb-3">Click any surveillance node on the left or enter a Camera ID to connect its live feed.</p>
+              {% if default_network_camera %}
+                <button type="button" class="btn btn-primary btn-sm fw-semibold rounded-pill px-4" onclick="selectCamera('{{ default_network_camera.id }}', '{{ default_network_camera.camera_name }}', '{{ default_network_camera.location_name }}', '{{ default_network_camera.rtsp_url }}')">
+                  <i class="fa-solid fa-play me-1"></i> Connect {{ default_network_camera.camera_code }}
+                </button>
+              {% endif %}
+            </div>
+            <img id="liveVideoFeed" src="" data-default-cam-id="{{ default_network_camera.id if default_network_camera else '' }}" class="cctv-stream-feed d-none" alt="Live CCTV Stream">
+            <span class="cctv-overlay-tag"><span class="live-pulse-dot me-1"></span> STREAM READY</span>
+          </div>
+
+          <div class="alert alert-light border py-2 small mb-0 d-flex justify-content-between align-items-center">
+            <span><i class="fa-solid fa-info-circle text-primary me-1"></i> Connect registered CCTV nodes or auxiliary cameras by Camera ID.</span>
+            <button type="button" class="btn btn-sm btn-outline-dark" onclick="reconnectActiveStream()">
+              <i class="fa-solid fa-rotate me-1"></i> Refresh Stream
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Recent Detection History Table -->
+<div class="custom-table-card">
+  <div class="p-3 bg-white border-bottom d-flex justify-content-between align-items-center">
+    <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-clock-rotate-left text-primary me-2"></i> Recent CCTV Facial Detections</h6>
+    <span class="badge bg-secondary rounded-pill" id="detectionCountBadge">{{ detections|length }} Detections</span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0" id="detectionsTable">
+      <thead>
+        <tr>
+          <th>Detected Face</th>
+          <th>Camera Node</th>
+          <th>Location</th>
+          <th>Detection Time</th>
+          <th>Source Type</th>
+          <th>Faces in Frame</th>
+          <th>Biometric Match Result</th>
+        </tr>
+      </thead>
+      <tbody id="detectionsTableBody">
+        {% if detections %}
+          {% for d in detections %}
+            <tr>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  <img src="/{{ d.crop_face_path }}" onerror="this.onerror=null; this.src='https://placehold.co/80x80?text=CCTV';" class="person-thumb border-danger" title="CCTV Captured Face" alt="Detected Face">
+                  {% if d.matches and d.matches[0].missing_person %}
+                    <img src="/{{ d.matches[0].missing_person.primary_photo }}" onerror="this.onerror=null; this.src='https://placehold.co/80x80?text=Ref';" class="person-thumb border-primary" title="Registered Missing Person" alt="Registered Face">
+                  {% endif %}
+                </div>
+              </td>
+              <td><span class="case-id-pill">{{ d.camera.camera_code if d.camera else 'CAM-LAPTOP' }}</span></td>
+              <td><small class="fw-semibold">{{ d.location }}</small></td>
+              <td><small class="text-muted">{{ d.detection_timestamp }}</small></td>
+              <td><span class="badge bg-secondary">{{ d.video_source_type }}</span></td>
+              <td><span class="badge bg-light text-dark border">{{ d.detected_faces_count }}</span></td>
+              <td>
+                {% if d.matches %}
+                  {% set top_m = d.matches[0] %}
+                  <span class="badge bg-danger p-2"><i class="fa-solid fa-triangle-exclamation me-1"></i> {{ (top_m.similarity_score * 100) | round(1) }}% Match: {{ top_m.missing_person.full_name }}</span>
+                {% else %}
+                  <span class="badge bg-light text-muted border">No Match Above Threshold</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        {% else %}
+          <tr id="noDetectionsRow">
+            <td colspan="7" class="text-center py-4 text-muted">
+              No recent detections recorded. Activate laptop camera or network stream above to start scanning.
+            </td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Floating Target Identified Alert Modal / Banner -->
+<div id="targetAlertCard" class="match-alert-popup d-none">
+  <div class="p-3 bg-danger text-white d-flex justify-content-between align-items-center">
+    <div class="d-flex align-items-center gap-2">
+      <i class="fa-solid fa-triangle-exclamation fs-5"></i>
+      <strong class="text-uppercase tracking-tight">TARGET IDENTIFIED - AI MATCH</strong>
+    </div>
+    <button type="button" class="btn-close btn-close-white" onclick="dismissTargetAlert()" aria-label="Dismiss"></button>
+  </div>
+
+  <div class="p-3 text-white">
+    <div class="row g-2 mb-3">
+      <div class="col-6 text-center">
+        <small class="text-light opacity-75 d-block mb-1">Live Camera Capture</small>
+        <img id="alertLiveSnap" src="https://placehold.co/120x120?text=Capture" class="rounded-3 border border-danger w-100" style="height: 110px; object-fit: cover;" alt="Live capture">
+      </div>
+      <div class="col-6 text-center">
+        <small class="text-light opacity-75 d-block mb-1">Registered Missing Person</small>
+        <img id="alertOfficialPhoto" src="https://placehold.co/120x120?text=Official" class="rounded-3 border border-primary w-100" style="height: 110px; object-fit: cover;" alt="Official portrait">
+      </div>
+    </div>
+
+    <div class="p-3 rounded-3 mb-3 border border-secondary border-opacity-50" style="background: rgba(15, 23, 42, 0.9);">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <h6 class="fw-bold text-white mb-0" id="alertPersonName">Person Name</h6>
+        <span class="badge bg-danger rounded-pill" id="alertMatchScore">94.5% MATCH</span>
+      </div>
+      <div class="small text-light opacity-75 mb-1">Case Number: <strong class="text-info" id="alertCaseNumber">MP-2026-0001</strong></div>
+      <div class="small text-light opacity-75 mb-1">Location: <span id="alertLocation">Laptop Built-in Camera</span></div>
+      <div class="small text-light opacity-75">Timestamp: <span id="alertTime">Just Now</span></div>
+    </div>
+
+    <div class="alert alert-success py-1 px-2 small mb-3 border-0 bg-success-subtle text-success">
+      <i class="fa-solid fa-circle-check me-1"></i> Notifications sent to Police, Family Portal, &amp; Admin.
+    </div>
+
+    <div class="d-flex gap-2">
+      <a href="/police/ai-alerts" class="btn btn-danger btn-sm flex-fill fw-bold">
+        <i class="fa-solid fa-shield-check me-1"></i> Review in Alerts
+      </a>
+      <button type="button" class="btn btn-outline-light btn-sm flex-fill" onclick="dismissTargetAlert()">
+        Acknowledge
+      </button>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/cctv_monitor.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends "police/layout_police.html" %}
+
+{% block title %}Case Registry - Find Hope{% endblock %}
+
+{% block police_content %}
+<div class="page-header-bar">
+  <div>
+    <h3 class="fw-bold"><i class="fa-solid fa-briefcase text-primary me-2"></i> Missing Person Cases</h3>
+    <p class="text-muted small mb-0">Authorized law enforcement missing person dossier management.</p>
+  </div>
+</div>
+
+<!-- Filters & Search -->
+<div class="panel-card p-3 mb-4">
+  <form method="GET" action="{{ url_for('police.cases') }}" class="row g-2 align-items-center">
+    <div class="col-md-5">
+      <div class="input-group">
+        <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+        <input type="text" class="form-control border-start-0" name="search" value="{{ search_query }}" placeholder="Search by name, case number, or location...">
+      </div>
+    </div>
+    <div class="col-md-4">
+      <select class="form-select" name="status" onchange="this.form.submit()">
+        <option value="">All Statuses</option>
+        <option value="Pending" {% if status_filter == 'Pending' %}selected{% endif %}>Pending</option>
+        <option value="Active" {% if status_filter == 'Active' %}selected{% endif %}>Active</option>
+        <option value="Under Investigation" {% if status_filter == 'Under Investigation' %}selected{% endif %}>Under Investigation</option>
+        <option value="Resolved" {% if status_filter == 'Resolved' %}selected{% endif %}>Resolved / Found</option>
+        <option value="Closed" {% if status_filter == 'Closed' %}selected{% endif %}>Closed</option>
+      </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-primary w-100 fw-semibold">Apply Filter</button>
+      <a href="{{ url_for('police.cases') }}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+<!-- Cases Table -->
+<div class="custom-table-card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Photograph</th>
+          <th>Case Number</th>
+          <th>Full Name</th>
+          <th>Age / Gender</th>
+          <th>Last Seen Location</th>
+          <th>Report Date</th>
+          <th>Investigation Status</th>
+          <th>Lead Officer</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if cases %}
+          {% for c in cases %}
+            {% set mp = c.missing_person %}
+            <tr>
+              <td>
+                <img src="/{{ mp.primary_photo }}" onerror="this.src='https://placehold.co/80x80?text=No+Photo'" class="person-thumb" alt="Missing Person">
+              </td>
+              <td><span class="case-id-pill">{{ c.case_number }}</span></td>
+              <td>
+                <div class="fw-bold text-dark">{{ mp.full_name }}</div>
+                <small class="text-muted">Reporter: {{ mp.reporter.full_name if mp.reporter else 'Citizen' }}</small>
+              </td>
+              <td>{{ mp.age }} yrs &bull; {{ mp.gender }}</td>
+              <td><small>{{ mp.last_seen_location }}</small></td>
+              <td>{{ mp.created_at.strftime('%Y-%m-%d') }}</td>
+              <td>
+                <span class="badge-status badge-{{ c.status|replace(' ', '-') }}">{{ c.status }}</span>
+              </td>
+              <td>
+                <small class="fw-semibold">{{ c.lead_officer.user.full_name if (c.lead_officer and c.lead_officer.user) else 'Unassigned' }}</small>
+              </td>
+              <td>
+                <a href="{{ url_for('police.case_detail', case_id=c.id) }}" class="btn btn-outline-primary btn-sm">
+                  <i class="fa-solid fa-folder-open me-1"></i> Manage
+                </a>
+              </td>
+            </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="9" class="text-center py-4 text-muted">
+              No missing person cases match your criteria.
+            </td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,210 @@
+{% extends "police/layout_police.html" %}
+
+{% block title %}Police Command Dashboard - Find Hope{% endblock %}
+
+{% block police_content %}
+<div class="page-header-bar">
+  <div>
+    <h3 class="fw-bold"><i class="fa-solid fa-shield-halved text-primary me-2"></i> Police Investigation Dashboard</h3>
+    <p class="text-muted small mb-0">Active case surveillance, automated AI facial detections, and alert verification terminal.</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{{ url_for('police.cctv_monitor') }}" class="btn btn-danger shadow-sm fw-semibold">
+      <i class="fa-solid fa-video me-1"></i> Live CCTV Monitor
+    </a>
+    <a href="{{ url_for('police.found_person') }}" class="btn btn-primary shadow-sm fw-semibold">
+      <i class="fa-solid fa-user-plus me-1"></i> Check Found Person
+    </a>
+  </div>
+</div>
+
+<!-- Investigation Metrics -->
+<div class="row g-4 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="metric-card">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="metric-label">Total Cases</div>
+          <div class="metric-number text-primary-custom mt-1">{{ stats.total_reports }}</div>
+        </div>
+        <div class="metric-icon bg-primary text-white">
+          <i class="fa-solid fa-folder-closed"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="metric-card border-warning">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="metric-label">Active Investigations</div>
+          <div class="metric-number text-warning mt-1">{{ stats.active_cases }}</div>
+        </div>
+        <div class="metric-icon bg-warning text-white">
+          <i class="fa-solid fa-person-circle-question"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="metric-card border-danger">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="metric-label">Possible AI Matches</div>
+          <div class="metric-number text-danger mt-1">{{ stats.total_possible_matches }}</div>
+        </div>
+        <div class="metric-icon bg-danger text-white">
+          <i class="fa-solid fa-bell"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="metric-card border-success">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="metric-label">Verified Matches</div>
+          <div class="metric-number text-success mt-1">{{ stats.verified_matches }}</div>
+        </div>
+        <div class="metric-icon bg-success text-white">
+          <i class="fa-solid fa-check-double"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Left: AI Matching Alerts Pending Officer Review -->
+  <div class="col-lg-8">
+    <div class="panel-card mb-4 overflow-hidden">
+      <div class="p-3 bg-white border-bottom d-flex justify-content-between align-items-center">
+        <h6 class="fw-bold mb-0 text-danger"><i class="fa-solid fa-triangle-exclamation me-2"></i> Recent AI Facial Recognition Sighting Alerts</h6>
+        <a href="{{ url_for('police.ai_alerts') }}" class="small fw-semibold text-decoration-none">View All Alerts &rarr;</a>
+      </div>
+      <div class="p-3">
+        {% if recent_alerts %}
+          <div class="row g-3">
+            {% for a in recent_alerts %}
+              <div class="col-md-6">
+                <div class="ai-match-card p-3 h-100 d-flex flex-column">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="case-id-pill">Case #{{ a.case_number or 'N/A' }}</span>
+                    <span class="similarity-badge">{{ a.similarity_percent }}</span>
+                  </div>
+
+                  <!-- Side by Side Comparison -->
+                  <div class="comparison-box rounded-3 mb-3">
+                    <div class="comparison-item">
+                      <img src="/{{ a.missing_person_photo or '' }}" onerror="this.onerror=null; this.src='https://placehold.co/120x120?text=No+Photo';" class="comparison-img" alt="{{ a.missing_person_name }} Reference">
+                      <div class="small fw-semibold mt-1 text-dark">Registered Photo</div>
+                    </div>
+                    <div class="comparison-vs">VS</div>
+                    <div class="comparison-item">
+                      <img src="/{{ a.detected_face_photo or a.detected_frame_photo or '' }}" onerror="if(this.dataset.fb !== '1' && '{{ a.detected_frame_photo or '' }}'){this.dataset.fb='1'; this.src='/{{ a.detected_frame_photo or '' }}';} else {this.onerror=null; this.src='https://placehold.co/120x120?text=CCTV+Face';}" class="comparison-img border-danger border-opacity-75" alt="Detected CCTV Face">
+                      <div class="small fw-semibold mt-1 text-danger">CCTV Face</div>
+                    </div>
+                  </div>
+
+                  <div class="small mb-3 flex-grow-1">
+                    <div class="fw-bold text-dark fs-6 mb-1">{{ a.missing_person_name }}</div>
+                    <div class="text-muted"><i class="fa-solid fa-camera text-primary me-1"></i> {{ a.camera_code }} &bull; {{ a.location }}</div>
+                    <div class="text-muted"><i class="fa-regular fa-clock me-1"></i> {{ a.detection_timestamp }}</div>
+                  </div>
+
+                  <div class="d-flex justify-content-between align-items-center pt-2 border-top gap-2">
+                    <span class="badge-status badge-{{ a.verification_status|replace(' ', '-') }}">{{ a.verification_status }}</span>
+                    {% if a.verification_status in ('Possible Match', 'Under Police Verification') %}
+                      <button type="button" class="btn btn-outline-primary btn-sm" onclick="openVerifyModal('{{ a.id }}', '{{ a.missing_person_name }}', '{{ a.similarity_percent }}')">
+                        <i class="fa-solid fa-user-check me-1"></i> Verify
+                      </button>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted small py-4 text-center mb-0">No active AI alerts requiring verification.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Active Missing Person Cases -->
+    <div class="custom-table-card">
+      <div class="p-3 bg-white border-bottom d-flex justify-content-between align-items-center">
+        <h6 class="fw-bold mb-0 text-primary"><i class="fa-solid fa-briefcase me-2"></i> Priority Missing Person Cases</h6>
+        <a href="{{ url_for('police.cases') }}" class="small fw-semibold text-decoration-none">Full Case Registry &rarr;</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Case</th>
+              <th>Person Details</th>
+              <th>Last Seen</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in recent_cases %}
+              <tr>
+                <td><span class="case-id-pill">{{ c.case_number }}</span></td>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <img src="/{{ c.missing_person.primary_photo }}" onerror="this.src='https://placehold.co/80x80?text=No+Photo'" class="person-thumb" alt="Missing Person">
+                    <div>
+                      <div class="fw-bold text-dark">{{ c.missing_person.full_name }}</div>
+                      <small class="text-muted">{{ c.missing_person.age }} yrs &bull; {{ c.missing_person.gender }}</small>
+                    </div>
+                  </div>
+                </td>
+                <td><small class="text-muted">{{ c.missing_person.last_seen_location }}</small></td>
+                <td>
+                  <span class="badge-status badge-{{ c.status|replace(' ', '-') }}">{{ c.status }}</span>
+                </td>
+                <td>
+                  <a href="{{ url_for('police.case_detail', case_id=c.id) }}" class="btn btn-outline-primary btn-sm">
+                    Manage &rarr;
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right: Surveillance CCTV Feed & Actions -->
+  <div class="col-lg-4">
+    <!-- Live Surveillance Node Card -->
+    <div class="panel-card p-3 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-video text-danger me-2"></i> Live CCTV Stream</h6>
+        <span class="badge bg-danger rounded-pill"><span class="live-indicator"></span> LIVE</span>
+      </div>
+      <div class="cctv-player-container rounded-3 mb-2">
+        <img src="/cctv/stream/{{ primary_camera.id if primary_camera else 2 }}" class="cctv-stream-feed" alt="Surveillance Stream">
+      </div>
+      <div class="small text-muted d-flex justify-content-between align-items-center pt-1">
+        <span><i class="fa-solid fa-location-dot text-danger me-1"></i> {{ primary_camera.camera_code if primary_camera else 'CAM-TS-01' }} &bull; {{ primary_camera.location_name if primary_camera else 'Times Square' }}</span>
+        <a href="{{ url_for('police.cctv_monitor') }}" class="fw-semibold text-decoration-none">Open Hub &rarr;</a>
+      </div>
+    </div>
+
+    <!-- Found Person Quick Upload -->
+    <div class="panel-card p-4">
+      <div class="portal-icon-wrap bg-info bg-opacity-10 text-info mb-3" style="width: 48px; height: 48px; font-size: 1.25rem;">
+        <i class="fa-solid fa-user-tag"></i>
+      </div>
+      <h6 class="fw-bold text-dark mb-2">Found / Unidentified Person</h6>
+      <p class="small text-muted mb-3">Found someone confused, lost, or unidentified? Upload their photo to run an instant AI facial search against all registered missing persons.</p>
+      <a href="{{ url_for('police.found_person') }}" class="btn btn-outline-primary w-100 fw-semibold">
+        <i class="fa-solid fa-cloud-arrow-up me-1"></i> Upload &amp; Match Face
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

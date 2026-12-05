@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 380" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0a192f"/>
+      <stop offset="100%" stop-color="#172a45"/>
+    </linearGradient>
+    <linearGradient id="boxGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00adb5" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.8"/>
+    </linearGradient>
+  </defs>
+  
+  <rect width="600" height="380" fill="url(#bgGrad)"/>
+  
+  <!-- Surveillance Grid Lines -->
+  <line x1="0" y1="190" x2="600" y2="190" stroke="#1f3a60" stroke-width="1" stroke-dasharray="4,4"/>
+  <line x1="300" y1="0" x2="300" y2="380" stroke="#1f3a60" stroke-width="1" stroke-dasharray="4,4"/>
+  <circle cx="300" cy="190" r="140" fill="none" stroke="#1f3a60" stroke-width="1" stroke-dasharray="3,3"/>
+  
+  <!-- Detected Face Target Bounding Box -->
+  <rect x="220" y="80" width="160" height="190" fill="none" stroke="url(#boxGrad)" stroke-width="2.5" rx="8"/>
+  
+  <!-- Target Reticle Corners -->
+  <path d="M 210,105 L 210,80 L 235,80" fill="none" stroke="#00adb5" stroke-width="3"/>
+  <path d="M 365,80 L 390,80 L 390,105" fill="none" stroke="#00adb5" stroke-width="3"/>
+  <path d="M 210,245 L 210,270 L 235,270" fill="none" stroke="#00adb5" stroke-width="3"/>
+  <path d="M 365,270 L 390,270 L 390,245" fill="none" stroke="#00adb5" stroke-width="3"/>
+  
+  <!-- Face Silhouette -->
+  <ellipse cx="300" cy="165" rx="50" ry="65" fill="#203a5c" opacity="0.9"/>
+  <!-- Facial Landmark Feature Nodes -->
+  <circle cx="280" cy="150" r="4" fill="#38bdf8"/>
+  <circle cx="320" cy="150" r="4" fill="#38bdf8"/>
+  <circle cx="300" cy="170" r="3" fill="#38bdf8"/>
+  <circle cx="300" cy="195" r="4" fill="#38bdf8"/>
+  <circle cx="275" cy="180" r="3" fill="#00adb5"/>
+  <circle cx="325" cy="180" r="3" fill="#00adb5"/>
+  <line x1="280" y1="150" x2="320" y2="150" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="2,2"/>
+  <line x1="280" y1="150" x2="300" y2="170" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="2,2"/>
+  <line x1="320" y1="150" x2="300" y2="170" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="2,2"/>
+  <line x1="300" y1="170" x2="300" y2="195" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="2,2"/>
+
+  <!-- Scanning Laser Bar -->
+  <line x1="200" y1="165" x2="400" y2="165" stroke="#00adb5" stroke-width="2" opacity="0.8"/>
+
+  <!-- AI Telemetry HUD -->
+  <rect x="220" y="55" width="160" height="22" fill="#00adb5" rx="4"/>
+  <text x="300" y="70" font-family="monospace" font-size="11" font-weight="bold" fill="#0a192f" text-anchor="middle">SIMILARITY: 92.4% MATCH</text>
+
+  <text x="25" y="35" font-family="monospace" font-size="12" fill="#ef4444" font-weight="bold">[REC ●] LIVE AI SURVEILLANCE FEED</text>
+  <text x="25" y="55" font-family="monospace" font-size="11" fill="#94a3b8">NODE: CAM-TS-01 (TIMES SQUARE)</text>
+  <text x="25" y="73" font-family="monospace" font-size="11" fill="#94a3b8">MODE: LIVE FACIAL SCANNER</text>
+  <text x="25" y="91" font-family="monospace" font-size="11" fill="#22c55e">STATUS: TARGET ACQUIRED</text>
+
+  <text x="575" y="35" font-family="monospace" font-size="11" fill="#94a3b8" text-anchor="end">FPS: 30.0</text>
+  <text x="575" y="55" font-family="monospace" font-size="11" fill="#94a3b8" text-anchor="end">1920x1080 RES</text>
+  <text x="575" y="73" font-family="monospace" font-size="11" fill="#38bdf8" text-anchor="end">BIOMETRIC RECOGNITION</text>
+
+  <!-- Bottom Telemetry Banner -->
+  <rect x="20" y="335" width="560" height="30" fill="#0b1727" rx="4" stroke="#1f3a60"/>
+  <text x="35" y="354" font-family="monospace" font-size="11" fill="#38bdf8">ALERT: Sighting forwarded to Central Police Command &#8226; Verification Pending</text>
+</svg>

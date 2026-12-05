@@ -1,0 +1,70 @@
+{% extends "user/layout_user.html" %}
+
+{% block title %}My Submitted Reports - Find Hope{% endblock %}
+
+{% block user_content %}
+<div class="page-header-bar">
+  <div>
+    <h3 class="fw-bold"><i class="fa-solid fa-folder-open text-primary me-2"></i> My Missing Person Reports</h3>
+    <p class="text-muted small mb-0">List of all formal missing person cases submitted under your account.</p>
+  </div>
+  <a href="{{ url_for('user.report_missing') }}" class="btn btn-primary shadow-sm fw-semibold">
+    <i class="fa-solid fa-plus-circle me-1"></i> Submit New Report
+  </a>
+</div>
+
+<div class="custom-table-card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Photograph</th>
+          <th>Case ID</th>
+          <th>Missing Person Name</th>
+          <th>Age / Gender</th>
+          <th>Report Date</th>
+          <th>Last Seen Location</th>
+          <th>Investigation Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if reports %}
+          {% for r in reports %}
+            <tr>
+              <td>
+                <img src="/{{ r.primary_photo }}" onerror="this.src='https://placehold.co/80x80?text=No+Photo'" class="person-thumb" alt="{{ r.full_name }}">
+              </td>
+              <td><span class="case-id-pill">{{ r.case_number }}</span></td>
+              <td>
+                <div class="fw-bold text-dark">{{ r.full_name }}</div>
+                <small class="text-muted">Relationship: {{ r.relationship or 'Family' }}</small>
+              </td>
+              <td>{{ r.age }} yrs &bull; {{ r.gender }}</td>
+              <td>{{ r.created_at.strftime('%Y-%m-%d') }}</td>
+              <td><small>{{ r.last_seen_location }}</small></td>
+              <td>
+                <span class="badge-status badge-{{ r.status|replace(' ', '-') }}">{{ r.status }}</span>
+              </td>
+              <td>
+                <a href="{{ url_for('user.track_case', case_number=r.case_number) }}" class="btn btn-outline-primary btn-sm">
+                  <i class="fa-solid fa-eye me-1"></i> View Details
+                </a>
+              </td>
+            </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="8" class="text-center py-5 text-muted">
+              <i class="fa-solid fa-folder-open fa-3x mb-3 d-block opacity-50"></i>
+              <h5>No Reports Submitted Yet</h5>
+              <p class="small">If someone has gone missing, please click below to submit a comprehensive report.</p>
+              <a href="{{ url_for('user.report_missing') }}" class="btn btn-primary btn-sm">File Missing Person Report</a>
+            </td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

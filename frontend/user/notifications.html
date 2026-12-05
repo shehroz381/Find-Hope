@@ -1,0 +1,59 @@
+{% extends "user/layout_user.html" %}
+
+{% block title %}Notifications - Find Hope{% endblock %}
+
+{% block user_content %}
+<div class="page-header-bar">
+  <div>
+    <h3 class="fw-bold"><i class="fa-solid fa-bell text-info me-2"></i> System &amp; Case Notifications</h3>
+    <p class="text-muted small mb-0">Stay informed with real-time alerts regarding your submitted reports and investigation breakthroughs.</p>
+  </div>
+</div>
+
+<div class="panel-card overflow-hidden">
+  <div class="p-3 border-bottom bg-white d-flex justify-content-between align-items-center">
+    <h6 class="fw-bold mb-0">All Notifications</h6>
+    <span class="badge bg-secondary rounded-pill">{{ notifications|length }} total</span>
+  </div>
+  <div class="p-3">
+    {% if notifications %}
+      <div class="d-flex flex-column gap-3">
+        {% for n in notifications %}
+          <div class="p-3 rounded-3 border d-flex align-items-start gap-3 bg-light">
+            <div class="rounded-circle text-white d-flex align-items-center justify-content-center flex-shrink-0 mt-1
+              {% if n.type == 'alert' or n.type == 'match_found' %}bg-danger
+              {% elif n.type == 'status_change' %}bg-primary
+              {% elif n.type == 'case_update' %}bg-success
+              {% else %}bg-secondary{% endif %}" style="width: 42px; height: 42px;">
+              <i class="fa-solid
+                {% if n.type == 'alert' or n.type == 'match_found' %}fa-triangle-exclamation
+                {% elif n.type == 'status_change' %}fa-arrows-rotate
+                {% elif n.type == 'case_update' %}fa-file-lines
+                {% else %}fa-bell{% endif %}">
+              </i>
+            </div>
+            <div class="flex-grow-1">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <h6 class="fw-bold text-dark mb-1">{{ n.title }}</h6>
+                <small class="text-muted"><i class="fa-regular fa-clock me-1"></i>{{ n.created_at.strftime('%b %d, %Y at %I:%M %p') }}</small>
+              </div>
+              <p class="text-muted small mb-2">{{ n.message }}</p>
+              {% if n.link_url %}
+                <a href="{{ n.link_url }}" class="btn btn-outline-primary btn-sm">
+                  View Associated Case Details &rarr;
+                </a>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="text-center py-5 text-muted">
+        <i class="fa-regular fa-bell-slash fa-3x mb-3 d-block opacity-50"></i>
+        <h5>No Notifications</h5>
+        <p class="small mb-0">You do not have any notifications at the moment.</p>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

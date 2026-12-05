@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}Citizen Registration - Find Hope System{% endblock %}
+
+{% block content %}
+<div class="auth-stage">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-8 col-lg-6">
+        <div class="card auth-card">
+          <div class="auth-card-header">
+            <div class="brand-icon-wrap mx-auto mb-3" style="width: 48px; height: 48px;">
+              <i class="fa-solid fa-user-plus text-white fs-4"></i>
+            </div>
+            <h4 class="fw-extrabold text-white mb-1">Citizen Registration</h4>
+            <p class="small text-white-50 mb-0">Create an account to submit missing person reports and track cases</p>
+          </div>
+
+          <div class="card-body p-4 p-md-5">
+            <form method="POST" action="{{ url_for('auth.register') }}">
+              <div class="mb-3">
+                <label for="full_name" class="form-label fw-semibold small">Full Legal Name <span class="text-danger">*</span></label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-user text-muted"></i></span>
+                  <input type="text" class="form-control border-start-0" id="full_name" name="full_name" required placeholder="Johnathan Doe">
+                </div>
+              </div>
+
+              <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                  <label for="email" class="form-label fw-semibold small">Email Address <span class="text-danger">*</span></label>
+                  <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-envelope text-muted"></i></span>
+                    <input type="email" class="form-control border-start-0" id="email" name="email" required placeholder="name@domain.com">
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <label for="phone" class="form-label fw-semibold small">Phone Number <span class="text-danger">*</span></label>
+                  <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-phone text-muted"></i></span>
+                    <input type="text" class="form-control border-start-0" id="phone" name="phone" required placeholder="+1 (555) 000-0000">
+                  </div>
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label for="address" class="form-label fw-semibold small">Home / Contact Address</label>
+                <textarea class="form-control" id="address" name="address" rows="2" placeholder="Street, City, State, Zip Code"></textarea>
+              </div>
+
+              <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                  <label for="password" class="form-label fw-semibold small">Password <span class="text-danger">*</span></label>
+                  <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-lock text-muted"></i></span>
+                    <input type="password" class="form-control border-start-0 border-end-0" id="password" name="password" required minlength="6" placeholder="At least 6 chars">
+                    <button class="btn btn-outline-secondary border-start-0 toggle-password-btn" type="button" data-target="password" aria-label="Toggle password visibility">
+                      <i class="fa-regular fa-eye"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <label for="confirm_password" class="form-label fw-semibold small">Confirm Password <span class="text-danger">*</span></label>
+                  <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-lock text-muted"></i></span>
+                    <input type="password" class="form-control border-start-0 border-end-0" id="confirm_password" name="confirm_password" required minlength="6" placeholder="Repeat password">
+                    <button class="btn btn-outline-secondary border-start-0 toggle-password-btn" type="button" data-target="confirm_password" aria-label="Toggle password visibility">
+                      <i class="fa-regular fa-eye"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="alert alert-light border small py-2 px-3 mb-4">
+                <i class="fa-solid fa-circle-info text-primary me-1"></i>
+                Public registration creates a General Citizen account. Police officer and administrator accounts are issued by Law Enforcement Division.
+              </div>
+
+              <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold shadow-sm">
+                <i class="fa-solid fa-check me-2"></i> Register Account
+              </button>
+            </form>
+
+            <div class="text-center mt-4 pt-3 border-top">
+              <span class="small text-muted">Already registered?</span>
+              <a href="{{ url_for('auth.login') }}" class="small fw-semibold text-decoration-none ms-1">Sign In Here</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

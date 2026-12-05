@@ -1,0 +1,353 @@
+{% extends "base.html" %}
+
+{% block title %}Find Hope - Missing Person Identification &amp; CCTV Tracking System{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section text-center text-lg-start">
+  <div class="container position-relative" style="z-index: 2;">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <div class="hero-eyebrow mb-3">
+          <span class="live-indicator m-0"></span>
+          <span>Intelligent Biometric Search &amp; Surveillance Grid</span>
+        </div>
+
+        <h1 class="hero-title mb-3">
+          Reuniting Families Through <span class="hero-gradient-text">AI &amp; CCTV Vision</span>
+        </h1>
+
+        <p class="hero-lead mb-4 mx-auto mx-lg-0">
+          A unified public-safety intelligence platform connecting families, investigators, and city camera networks. Extracts 512-D facial embeddings to scan live and recorded CCTV feeds with mandatory human-in-the-loop police confirmation.
+        </p>
+
+        <div class="d-flex flex-wrap gap-3 justify-content-center justify-content-lg-start">
+          <a href="{{ url_for('user.report_missing') }}" class="btn btn-danger btn-lg px-4 py-2 shadow-lg d-inline-flex align-items-center gap-2 rounded-pill">
+            <i class="fa-solid fa-bullhorn"></i>
+            <span>Report Missing Person</span>
+          </a>
+          <a href="#portal-selection" class="btn btn-primary btn-lg px-4 py-2 shadow d-inline-flex align-items-center gap-2 rounded-pill">
+            <i class="fa-solid fa-layer-group"></i>
+            <span>Access Portals</span>
+          </a>
+          <a href="{{ url_for('user.track_case') }}" class="btn btn-outline-light btn-lg px-4 py-2 d-inline-flex align-items-center gap-2 rounded-pill">
+            <i class="fa-solid fa-magnifying-glass-location"></i>
+            <span>Track a Case</span>
+          </a>
+        </div>
+
+        <div class="hero-stat-strip">
+          <div>
+            <div class="hero-stat-value">512-D</div>
+            <div class="hero-stat-label">Facenet Biometric Vectors</div>
+          </div>
+          <div>
+            <div class="hero-stat-value">3 Portals</div>
+            <div class="hero-stat-label">Citizen, Police &amp; Admin</div>
+          </div>
+          <div>
+            <div class="hero-stat-value">Real-Time</div>
+            <div class="hero-stat-label">RTSP &amp; Webcam Scanning</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="hero-preview-shell">
+          <div class="d-flex justify-content-between align-items-center px-2 pb-2 mb-2 border-bottom border-white border-opacity-10">
+            <div class="d-flex align-items-center gap-2">
+              <span class="live-pulse-dot"></span>
+              <span class="font-mono small text-white fw-semibold">NODE: CAM-TS-01</span>
+            </div>
+            <span class="badge bg-primary bg-opacity-25 text-info border border-info border-opacity-25 font-mono" style="font-size: 0.7rem;">FACENET-512 ACTIVE</span>
+          </div>
+
+          <div class="cctv-player-container rounded-3 mb-3 position-relative">
+            <div class="hero-scan-line"></div>
+            <div class="text-center px-3" style="z-index: 1;">
+              <div class="mx-auto mb-2 d-flex align-items-center justify-content-center rounded-circle border border-info border-opacity-50" style="width: 68px; height: 68px; background: rgba(14, 165, 233, 0.14);">
+                <i class="fa-solid fa-face-viewfinder fs-2 text-info"></i>
+              </div>
+              <div class="font-mono small fw-semibold text-white">BIOMETRIC FACE VERIFICATION</div>
+              <div class="font-mono text-info opacity-75" style="font-size: 0.72rem;">512-D Facenet + SFace Dual Threshold (&ge; 60%)</div>
+            </div>
+            <span class="cctv-overlay-tag"><span class="live-indicator"></span> SURVEILLANCE ACTIVE</span>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-center px-2">
+            <span class="small text-light opacity-75"><i class="fa-solid fa-camera text-info me-1"></i> Live CCTV Surveillance Stream</span>
+            <span class="badge bg-success bg-opacity-75 px-3 py-1 rounded-pill"><i class="fa-solid fa-check-double me-1"></i> Matcher Online</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Direct Portal Access Cards Section -->
+<section id="portal-selection" class="py-5" style="background: linear-gradient(180deg, #eef3fa 0%, #f8fafc 100%);">
+  <div class="container py-3">
+    <div class="text-center mb-5">
+      <span class="section-eyebrow bg-primary bg-opacity-10 text-primary mb-2">
+        <i class="fa-solid fa-shield-halved"></i> Role-Based Access
+      </span>
+      <h2 class="fw-bold mb-2">Select Your Operational Portal</h2>
+      <p class="text-muted mx-auto" style="max-width: 620px;">
+        Dedicated workspaces engineered for citizens, authorized law enforcement detectives, and system administrators.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <!-- 1. Police Operations Portal -->
+      <div class="col-lg-4 col-md-6">
+        <div class="portal-card">
+          <div class="portal-icon-wrap bg-primary text-white">
+            <i class="fa-solid fa-building-shield"></i>
+          </div>
+          <span class="badge bg-primary-subtle text-primary border border-primary-subtle align-self-start mb-2 px-3 py-1 rounded-pill">LAW ENFORCEMENT</span>
+          <h4 class="fw-bold mb-2">Police Operations Portal</h4>
+          <p class="text-muted small mb-4 flex-grow-1">
+            Manage investigation dossiers, review side-by-side AI facial match alerts, monitor live CCTV and laptop camera feeds, and run unidentified person checks.
+          </p>
+          <div class="d-grid gap-2">
+            <a href="{{ url_for('police.dashboard') }}" class="btn btn-primary fw-semibold py-2">
+              <i class="fa-solid fa-shield me-2"></i> Enter Police Portal &rarr;
+            </a>
+            <div class="portal-credential-chip">
+              Officer Login: <code>officer.smith@police.gov</code>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Family & Citizen Portal -->
+      <div class="col-lg-4 col-md-6">
+        <div class="portal-card portal-citizen">
+          <div class="portal-icon-wrap bg-info text-white">
+            <i class="fa-solid fa-user-shield"></i>
+          </div>
+          <span class="badge bg-info-subtle text-info border border-info-subtle align-self-start mb-2 px-3 py-1 rounded-pill">PUBLIC &amp; FAMILY</span>
+          <h4 class="fw-bold mb-2">Family &amp; Citizen Portal</h4>
+          <p class="text-muted small mb-4 flex-grow-1">
+            Submit missing person reports with portrait validation, monitor investigation milestones in real time, and receive police-verified sighting alerts.
+          </p>
+          <div class="d-grid gap-2">
+            <a href="{{ url_for('user.dashboard') }}" class="btn btn-info text-white fw-semibold py-2">
+              <i class="fa-solid fa-users me-2"></i> Enter Citizen Portal &rarr;
+            </a>
+            <div class="portal-credential-chip">
+              Citizen Login: <code>robert.johnson@example.com</code>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Administrator Console -->
+      <div class="col-lg-4 col-md-6 mx-auto">
+        <div class="portal-card portal-admin">
+          <div class="portal-icon-wrap bg-dark text-white">
+            <i class="fa-solid fa-screwdriver-wrench"></i>
+          </div>
+          <span class="badge bg-secondary-subtle text-dark border border-secondary-subtle align-self-start mb-2 px-3 py-1 rounded-pill">ADMINISTRATION</span>
+          <h4 class="fw-bold mb-2">Administrator Console</h4>
+          <p class="text-muted small mb-4 flex-grow-1">
+            Administer accounts, commission police officers, approve incoming missing person reports, configure CCTV nodes, and inspect system audit trails.
+          </p>
+          <div class="d-grid gap-2">
+            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-dark fw-semibold py-2">
+              <i class="fa-solid fa-gauge-high me-2"></i> Enter Admin Console &rarr;
+            </a>
+            <div class="portal-credential-chip">
+              Admin Login: <code>admin@findhope.org</code>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works Section -->
+<section id="how-it-works" class="py-5 bg-white border-top border-bottom">
+  <div class="container py-3">
+    <div class="text-center mb-5">
+      <span class="section-eyebrow bg-success bg-opacity-10 text-success mb-2">
+        <i class="fa-solid fa-diagram-project"></i> Step-by-Step Pipeline
+      </span>
+      <h2 class="fw-bold mb-2">How the Tracking Process Works</h2>
+      <p class="text-muted mx-auto" style="max-width: 600px;">
+        An end-to-end automated pipeline connecting citizen reporting, facial vector indexing, CCTV scanning, and detective confirmation.
+      </p>
+    </div>
+
+    <div class="row g-4 text-center">
+      <div class="col-md-6 col-lg-3">
+        <div class="workflow-step-card">
+          <div class="workflow-step-num">01</div>
+          <h5 class="fw-bold mb-2">Report Submission</h5>
+          <p class="text-muted small mb-0">Families submit physical appearance details, last seen coordinates, and a high-resolution portrait photograph.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="workflow-step-card">
+          <div class="workflow-step-num">02</div>
+          <h5 class="fw-bold mb-2">Biometric Encoding</h5>
+          <p class="text-muted small mb-0">The AI engine detects face boundaries, normalizes landmarks, and indexes a 512-dimensional facial vector.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="workflow-step-card">
+          <div class="workflow-step-num">03</div>
+          <h5 class="fw-bold mb-2">CCTV Surveillance</h5>
+          <p class="text-muted small mb-0">Live RTSP camera streams, laptop webcams, and uploaded video footage are continuously scanned for cosine similarity matches.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="workflow-step-card">
+          <div class="workflow-step-num">04</div>
+          <h5 class="fw-bold mb-2">Officer Verification</h5>
+          <p class="text-muted small mb-0">Authorized detectives visually verify side-by-side detection comparisons before dispatching units and notifying families.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Key Capabilities Section -->
+<section id="features" class="py-5" style="background-color: #f4f7fc;">
+  <div class="container py-3">
+    <div class="text-center mb-5">
+      <span class="section-eyebrow bg-info bg-opacity-10 text-info mb-2">
+        <i class="fa-solid fa-microchip"></i> Core Capabilities
+      </span>
+      <h2 class="fw-bold mb-2">Engineered for Rapid Response</h2>
+      <p class="text-muted mx-auto" style="max-width: 600px;">
+        Precision tools designed to accelerate missing person investigations while preserving strict oversight.
+      </p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card-modern">
+          <div class="portal-icon-wrap bg-primary text-white mb-3">
+            <i class="fa-solid fa-fingerprint"></i>
+          </div>
+          <h5 class="fw-bold mb-2">Biometric Facial Recognition</h5>
+          <p class="text-muted small mb-0">
+            Automated feature extraction analyzes facial geometry across varied camera angles, expressions, and ambient lighting conditions.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card-modern">
+          <div class="portal-icon-wrap bg-info text-white mb-3">
+            <i class="fa-solid fa-video"></i>
+          </div>
+          <h5 class="fw-bold mb-2">CCTV Surveillance Integration</h5>
+          <p class="text-muted small mb-0">
+            Supports live RTSP streams, built-in laptop webcam scanning, and uploaded forensic video footage with smart frame sampling.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card-modern">
+          <div class="portal-icon-wrap bg-warning text-white mb-3">
+            <i class="fa-solid fa-bell"></i>
+          </div>
+          <h5 class="fw-bold mb-2">Instant Sighting Alerts</h5>
+          <p class="text-muted small mb-0">
+            Immediate priority notifications with camera node location, timestamp, and confidence score whenever a threshold match occurs.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card-modern">
+          <div class="portal-icon-wrap bg-success text-white mb-3">
+            <i class="fa-solid fa-database"></i>
+          </div>
+          <h5 class="fw-bold mb-2">Centralized Case Dossiers</h5>
+          <p class="text-muted small mb-0">
+            A unified database keeps person records, confidential officer notes, detective assignments, and investigation timelines organized.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card-modern">
+          <div class="portal-icon-wrap bg-danger text-white mb-3">
+            <i class="fa-solid fa-user-shield"></i>
+          </div>
+          <h5 class="fw-bold mb-2">Human-in-the-Loop Review</h5>
+          <p class="text-muted small mb-0">
+            Protects accuracy and privacy. Every algorithmic sighting requires visual police confirmation and recorded justification notes.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card-modern">
+          <div class="portal-icon-wrap bg-dark text-white mb-3">
+            <i class="fa-solid fa-magnifying-glass-location"></i>
+          </div>
+          <h5 class="fw-bold mb-2">Transparent Case Tracking</h5>
+          <p class="text-muted small mb-0">
+            Families can search by Case ID at any hour to follow approved investigation milestones and verified CCTV sightings.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Emergency Contact Section -->
+<section id="contact" class="py-5 bg-white border-top">
+  <div class="container py-3">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-6">
+        <span class="section-eyebrow bg-danger bg-opacity-10 text-danger mb-2">
+          <i class="fa-solid fa-phone-volume"></i> Emergency Services
+        </span>
+        <h2 class="fw-bold mb-3">Immediate Emergency Reporting</h2>
+        <p class="text-muted mb-4">
+          If someone is in immediate physical danger, contact emergency dispatch without delay. For ongoing investigations or platform access support, our coordination desk operates 24/7.
+        </p>
+
+        <div class="d-flex align-items-center gap-3 p-4 rounded-4 border border-danger border-opacity-25" style="background: linear-gradient(135deg, #fff5f5 0%, #fef2f2 100%);">
+          <div class="bg-danger text-white rounded-3 d-flex align-items-center justify-content-center flex-shrink-0 shadow-sm" style="width: 54px; height: 54px; font-size: 1.35rem;">
+            <i class="fa-solid fa-phone"></i>
+          </div>
+          <div>
+            <div class="small text-danger fw-bold text-uppercase" style="letter-spacing: 0.05em;">24/7 Emergency Police Hotline</div>
+            <h4 class="mb-0 fw-extrabold text-dark">911 / 1-800-FIND-HOPE</h4>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="panel-card p-4 p-md-4">
+          <h5 class="fw-bold mb-1">Send Support / Agency Inquiry</h5>
+          <p class="small text-muted mb-3">Reach the Find Hope coordination desk for portal or investigative assistance.</p>
+          <div id="inquiryFeedback" class="alert alert-success d-none small py-2 mb-3">
+            <i class="fa-solid fa-circle-check me-1"></i> Thank you. Your inquiry has been received by the coordination desk.
+          </div>
+          <form onsubmit="document.getElementById('inquiryFeedback').classList.remove('d-none'); this.reset(); return false;">
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Your Name</label>
+              <input type="text" class="form-control" required placeholder="Full Name">
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Email Address</label>
+              <input type="email" class="form-control" required placeholder="name@domain.com">
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Message</label>
+              <textarea class="form-control" rows="3" required placeholder="Describe your inquiry..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 fw-semibold py-2">
+              <i class="fa-solid fa-paper-plane me-1"></i> Submit Inquiry
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

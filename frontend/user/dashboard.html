@@ -1,0 +1,201 @@
+{% extends "user/layout_user.html" %}
+
+{% block title %}Citizen Dashboard - Find Hope{% endblock %}
+
+{% block user_content %}
+<div class="page-header-bar">
+  <div>
+    <h3 class="fw-bold">Welcome back, {{ current_user.full_name }}</h3>
+    <p class="text-muted small mb-0">Monitor your submitted missing person reports and real-time CCTV detection alerts.</p>
+  </div>
+  <a href="{{ url_for('user.report_missing') }}" class="btn btn-primary shadow-sm fw-semibold">
+    <i class="fa-solid fa-plus-circle me-1"></i> File New Report
+  </a>
+</div>
+
+<!-- Metrics Overview -->
+<div class="row g-4 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="metric-card">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="metric-label">Total Reports Filed</div>
+          <div class="metric-number text-primary-custom mt-1">{{ total_reports }}</div>
+        </div>
+        <div class="metric-icon bg-primary text-white">
+          <i class="fa-solid fa-folder"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="metric-card border-warning">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="metric-label">Active Investigations</div>
+          <div class="metric-number text-warning mt-1">{{ active_cases }}</div>
+        </div>
+        <div class="metric-icon bg-warning text-white">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="metric-card border-success">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="metric-label">Resolved / Closed</div>
+          <div class="metric-number text-success mt-1">{{ closed_cases }}</div>
+        </div>
+        <div class="metric-icon bg-success text-white">
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="metric-card border-info">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="metric-label">Notifications</div>
+          <div class="metric-number text-info mt-1">{{ notifications|length }}</div>
+        </div>
+        <div class="metric-icon bg-info text-white">
+          <i class="fa-solid fa-bell"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Recent Submitted Reports -->
+  <div class="col-lg-8">
+    <div class="custom-table-card mb-4">
+      <div class="p-3 bg-white border-bottom d-flex justify-content-between align-items-center">
+        <h6 class="fw-bold mb-0"><i class="fa-solid fa-users me-2 text-primary"></i> My Recent Missing Person Reports</h6>
+        <a href="{{ url_for('user.my_reports') }}" class="small fw-semibold text-decoration-none">View All Reports &rarr;</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>Person</th>
+              <th>Case Number</th>
+              <th>Last Seen Location</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if reports %}
+              {% for r in reports %}
+                <tr>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <img src="/{{ r.primary_photo }}" onerror="this.src='https://placehold.co/80x80?text=No+Photo'" class="person-thumb" alt="{{ r.full_name }}">
+                      <div>
+                        <div class="fw-semibold text-dark">{{ r.full_name }}</div>
+                        <small class="text-muted">{{ r.age }} yrs &bull; {{ r.gender }}</small>
+                      </div>
+                    </div>
+                  </td>
+                  <td><span class="case-id-pill">{{ r.case_number }}</span></td>
+                  <td><small class="text-muted">{{ r.last_seen_location }}</small></td>
+                  <td>
+                    <span class="badge-status badge-{{ r.status|replace(' ', '-') }}">{{ r.status }}</span>
+                  </td>
+                  <td>
+                    <a href="{{ url_for('user.track_case', case_number=r.case_number) }}" class="btn btn-outline-primary btn-sm">
+                      <i class="fa-solid fa-magnifying-glass me-1"></i> Track
+                    </a>
+                  </td>
+                </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="5" class="text-center py-4 text-muted">
+                  <i class="fa-solid fa-folder-open fa-2x mb-2 d-block opacity-50"></i>
+                  No missing person reports filed yet. If someone is missing, click <strong>File New Report</strong> above.
+                </td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Recent CCTV Alerts shared with User -->
+    <div class="custom-table-card">
+      <div class="p-3 bg-white border-bottom">
+        <h6 class="fw-bold mb-0 text-danger"><i class="fa-solid fa-video me-2"></i> CCTV Sighting Alerts &bull; Case Matches</h6>
+      </div>
+      <div class="p-3">
+        {% if cctv_alerts %}
+          <div class="d-flex flex-column gap-3">
+            {% for a in cctv_alerts %}
+              <div class="p-3 bg-light border rounded-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div class="d-flex align-items-center gap-3">
+                  <img src="/{{ a.detected_face_photo }}" onerror="this.src='https://placehold.co/100x100?text=Face'" class="rounded-3 border shadow-sm" style="width: 56px; height: 56px; object-fit: cover;" alt="Detected Face">
+                  <div>
+                    <div class="fw-bold text-dark">{{ a.missing_person_name }} (Case #{{ a.case_number }})</div>
+                    <div class="small text-muted"><i class="fa-solid fa-location-dot text-danger me-1"></i> Sighting Location: {{ a.location }}</div>
+                    <div class="small text-muted"><i class="fa-regular fa-clock me-1"></i> Time: {{ a.detection_timestamp }}</div>
+                  </div>
+                </div>
+                <div class="text-end">
+                  <div class="similarity-badge mb-1">{{ a.similarity_percent }} Confidence</div>
+                  <div><span class="badge-status badge-{{ a.verification_status|replace(' ', '-') }}">{{ a.verification_status }}</span></div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted small text-center py-3 mb-0">No active CCTV sighting alerts currently matching your reported records.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Column: Latest Notifications & Quick Actions -->
+  <div class="col-lg-4">
+    <!-- Quick Actions Card -->
+    <div class="panel-card p-3 mb-4">
+      <h6 class="fw-bold mb-3"><i class="fa-solid fa-bolt text-warning me-2"></i> Quick Actions</h6>
+      <div class="d-grid gap-2">
+        <a href="{{ url_for('user.report_missing') }}" class="btn btn-outline-danger text-start">
+          <i class="fa-solid fa-file-circle-plus me-2"></i> Report Missing Person
+        </a>
+        <a href="{{ url_for('user.track_case') }}" class="btn btn-outline-primary text-start">
+          <i class="fa-solid fa-route me-2"></i> Track Specific Case ID
+        </a>
+        <a href="{{ url_for('user.profile') }}" class="btn btn-outline-secondary text-start">
+          <i class="fa-solid fa-user-pen me-2"></i> Update Contact Details
+        </a>
+      </div>
+    </div>
+
+    <!-- Latest Notifications -->
+    <div class="panel-card p-3">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0"><i class="fa-solid fa-bell text-info me-2"></i> Recent Notifications</h6>
+        <a href="{{ url_for('user.notifications') }}" class="small fw-semibold text-decoration-none">View All</a>
+      </div>
+      <div class="d-flex flex-column gap-2">
+        {% if notifications %}
+          {% for n in notifications[:5] %}
+            <div class="p-3 border rounded-3 {% if not n.is_read %}bg-primary bg-opacity-10 border-primary border-opacity-25{% else %}bg-light{% endif %}">
+              <div class="fw-semibold small text-dark">{{ n.title }}</div>
+              <div class="text-muted small mt-1" style="font-size: 0.8rem;">{{ n.message }}</div>
+              <div class="text-muted mt-1" style="font-size: 0.72rem;"><i class="fa-regular fa-clock me-1"></i>{{ n.created_at.strftime('%b %d, %H:%M') }}</div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted small mb-0 text-center py-3">No notifications right now.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

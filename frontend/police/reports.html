@@ -1,0 +1,110 @@
+{% extends "police/layout_police.html" %}
+
+{% block title %}Investigation Analytics &amp; Reports - Find Hope{% endblock %}
+
+{% block police_content %}
+<div class="page-header-bar">
+  <div>
+    <h3 class="fw-bold"><i class="fa-solid fa-chart-line text-primary me-2"></i> Investigation Analytics &amp; Reports</h3>
+    <p class="text-muted small mb-0">Statistical breakdowns of missing person cases, regional hot-spots, and AI facial recognition verification performance.</p>
+  </div>
+  <a href="{{ url_for('api.api_export_csv') }}" class="btn btn-outline-success shadow-sm fw-semibold">
+    <i class="fa-solid fa-file-csv me-1"></i> Export Cases (CSV)
+  </a>
+</div>
+
+<!-- Overview Metric Highlights -->
+<div class="row g-4 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="metric-card">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="metric-label">Total Registered Cases</div>
+          <div class="metric-number text-primary-custom mt-1">{{ stats.total_reports }}</div>
+        </div>
+        <div class="metric-icon bg-primary text-white">
+          <i class="fa-solid fa-folder-closed"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="metric-card border-warning">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="metric-label">Active Investigations</div>
+          <div class="metric-number text-warning mt-1">{{ stats.active_cases }}</div>
+        </div>
+        <div class="metric-icon bg-warning text-white">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="metric-card border-success">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="metric-label">Police Verified Matches</div>
+          <div class="metric-number text-success mt-1">{{ stats.verified_matches }}</div>
+        </div>
+        <div class="metric-icon bg-success text-white">
+          <i class="fa-solid fa-check-double"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="metric-card border-info">
+      <div class="d-flex justify-content-between align-items-center">
+        <div>
+          <div class="metric-label">CCTV Sighting Detections</div>
+          <div class="metric-number text-info mt-1">{{ stats.total_detections }}</div>
+        </div>
+        <div class="metric-icon bg-info text-white">
+          <i class="fa-solid fa-video"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Analytical Charts Grid -->
+<div class="row g-4 mb-4">
+  <!-- Monthly Trend Chart -->
+  <div class="col-lg-8">
+    <div class="panel-card p-4 h-100">
+      <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-chart-area text-primary me-2"></i> Monthly Cases Registered vs Resolved</h6>
+      <canvas id="monthlyChart" height="110"></canvas>
+    </div>
+  </div>
+
+  <!-- Gender Breakdown Chart -->
+  <div class="col-lg-4">
+    <div class="panel-card p-4 h-100">
+      <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-chart-pie text-info me-2"></i> Gender Distribution</h6>
+      <canvas id="genderChart" height="220"></canvas>
+    </div>
+  </div>
+
+  <!-- Area-Wise Hotspots -->
+  <div class="col-lg-6">
+    <div class="panel-card p-4 h-100">
+      <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-chart-column text-success me-2"></i> Area-Wise Case Distribution (Top Locations)</h6>
+      <canvas id="areaChart" height="140"></canvas>
+    </div>
+  </div>
+
+  <!-- CCTV Match Verification Outcomes -->
+  <div class="col-lg-6">
+    <div class="panel-card p-4 h-100">
+      <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-chart-pie text-warning me-2"></i> AI Facial Match Verification Breakdown</h6>
+      <canvas id="cctvChart" height="140"></canvas>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/admin_dashboard.js') }}"></script>
+{% endblock %}

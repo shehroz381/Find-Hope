@@ -1,0 +1,114 @@
+{% extends "police/layout_police.html" %}
+
+{% block title %}AI Matching Alerts - Find Hope{% endblock %}
+
+{% block police_content %}
+<div class="page-header-bar">
+  <div>
+    <h3 class="fw-bold"><i class="fa-solid fa-bell text-warning me-2"></i> AI Facial Matching Alerts</h3>
+    <p class="text-muted small mb-0">Review potential sightings flagged by the AI engine across connected CCTV nodes and video sources.</p>
+  </div>
+</div>
+
+<!-- Alert Filter -->
+<div class="panel-card p-3 mb-4">
+  <form method="GET" action="{{ url_for('police.ai_alerts') }}" class="row g-2 align-items-center">
+    <div class="col-md-4">
+      <select class="form-select" name="status" onchange="this.form.submit()">
+        <option value="">All Verification Statuses</option>
+        <option value="Possible Match" {% if status_filter == 'Possible Match' %}selected{% endif %}>Possible Match (Pending Review)</option>
+        <option value="Under Police Verification" {% if status_filter == 'Under Police Verification' %}selected{% endif %}>Under Police Verification</option>
+        <option value="Verified Match" {% if status_filter == 'Verified Match' %}selected{% endif %}>Verified Match (Confirmed)</option>
+        <option value="Rejected Match" {% if status_filter == 'Rejected Match' %}selected{% endif %}>Rejected Match (False Positive)</option>
+      </select>
+    </div>
+    <div class="col-md-8 text-md-end">
+      <small class="text-muted"><i class="fa-solid fa-circle-info text-info me-1"></i> Similarity score represents algorithmic confidence, not guaranteed identification. Mandatory police review is required.</small>
+    </div>
+  </form>
+</div>
+
+<!-- Alerts Grid -->
+<div class="row g-4">
+  {% if alerts %}
+    {% for a in alerts %}
+      <div class="col-md-6 col-xl-4">
+        <div class="ai-match-card h-100 d-flex flex-column">
+          <!-- Card Header -->
+          <div class="p-3 border-bottom d-flex justify-content-between align-items-center bg-white">
+            <span class="case-id-pill">Case #{{ a.case_number or 'N/A' }}</span>
+            <span class="similarity-badge">{{ a.similarity_percent }} Match</span>
+          </div>
+
+          <!-- Comparison Photos: Registered Missing Person vs CCTV Captured Face -->
+          <div class="comparison-box">
+            <div class="comparison-item">
+              <img src="/{{ a.missing_person_photo or '' }}" onerror="this.onerror=null; this.src='https://placehold.co/120x120?text=No+Photo';" class="comparison-img" alt="{{ a.missing_person_name }} Reference">
+              <div class="small fw-semibold mt-1 text-dark">Registered Photo</div>
+            </div>
+            <div class="comparison-vs">VS</div>
+            <div class="comparison-item">
+              <img src="/{{ a.detected_face_photo or a.detected_frame_photo or '' }}" onerror="if(this.dataset.fb !== '1' && '{{ a.detected_frame_photo or '' }}'){this.dataset.fb='1'; this.src='/{{ a.detected_frame_photo or '' }}';} else {this.onerror=null; this.src='https://placehold.co/120x120?text=CCTV+Face';}" class="comparison-img border-danger border-opacity-75" alt="CCTV Detected Face">
+              <div class="small fw-semibold mt-1 text-danger">CCTV Captured Face</div>
+            </div>
+          </div>
+
+          <!-- Detection Details -->
+          <div class="p-3 flex-grow-1">
+            <h5 class="fw-bold mb-1 text-dark">{{ a.missing_person_name }}</h5>
+            <div class="small text-muted mb-1">
+              <i class="fa-solid fa-video text-primary me-1"></i> Camera: <strong>{{ a.camera_code }}</strong>
+            </div>
+            <div class="small text-muted mb-1">
+              <i class="fa-solid fa-location-dot text-danger me-1"></i> Location: {{ a.location }}
+            </div>
+            <div class="small text-muted mb-2">
+              <i class="fa-regular fa-clock me-1"></i> Time: {{ a.detection_timestamp }}
+            </div>
+            <div>
+              <span class="badge-status badge-{{ a.verification_status|replace(' ', '-') }}">{{ a.verification_status }}</span>
+            </div>
+            {% if a.verification_notes %}
+              <div class="alert alert-secondary py-1 px-2 small mt-2 mb-0" style="font-size: 0.8rem;">
+                <strong>Officer Note:</strong> {{ a.verification_notes }}
+              </div>
+            {% endif %}
+          </div>
+
+          <!-- Card Actions Footer -->
+          <div class="p-3 border-top bg-light d-flex gap-2 justify-content-between align-items-center">
+            {% if a.case_id %}
+              <a href="{{ url_for('police.case_detail', case_id=a.case_id) }}" class="btn btn-outline-secondary btn-sm">
+                <i class="fa-solid fa-folder me-1"></i> Case
+              </a>
+            {% endif %}
+
+            {% if a.verification_status in ('Possible Match', 'Under Police Verification') %}
+              <div class="d-flex gap-2 ms-auto">
+                <button type="button" class="btn btn-outline-danger btn-sm" onclick="openVerifyModal('{{ a.id }}', '{{ a.missing_person_name }}', '{{ a.similarity_percent }}')">
+                  <i class="fa-solid fa-xmark me-1"></i> Reject
+                </button>
+                <button type="button" class="btn btn-success btn-sm" onclick="openVerifyModal('{{ a.id }}', '{{ a.missing_person_name }}', '{{ a.similarity_percent }}')">
+                  <i class="fa-solid fa-check me-1"></i> Verify
+                </button>
+              </div>
+            {% else %}
+              <span class="small text-muted ms-auto align-self-center">
+                <i class="fa-solid fa-user-check text-success me-1"></i> Reviewed by {{ a.verifier_name or 'Officer' }}
+              </span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  {% else %}
+    <div class="col-12">
+      <div class="panel-card p-5 text-center">
+        <i class="fa-regular fa-bell-slash fa-3x text-muted mb-3 opacity-50"></i>
+        <h5 class="fw-bold">No AI Alerts Found</h5>
+        <p class="text-muted small mb-0">No potential facial match alerts match your selected filter.</p>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

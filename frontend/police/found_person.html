@@ -1,0 +1,131 @@
+{% extends "police/layout_police.html" %}
+
+{% block title %}Found Person Facial Check - Find Hope{% endblock %}
+
+{% block police_content %}
+<div class="page-header-bar">
+  <div>
+    <h3 class="fw-bold"><i class="fa-solid fa-id-badge text-info me-2"></i> Found / Unidentified Person Check</h3>
+    <p class="text-muted small mb-0">Upload a photograph of a recovered, lost, or unidentified individual. The AI engine extracts 512-D facial embeddings and ranks matches against all registered missing persons.</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <!-- Left Column: Upload Form -->
+  <div class="col-lg-5">
+    <div class="panel-card p-4">
+      <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-camera text-primary me-2"></i> Upload Person Photograph</h5>
+
+      <form method="POST" action="{{ url_for('police.found_person') }}" enctype="multipart/form-data">
+        <div class="image-preview-box mx-auto mb-3" id="foundPhotoPreviewBox" onclick="document.getElementById('found_photo').click();">
+          <div class="text-center p-3 preview-placeholder">
+            <i class="fa-solid fa-cloud-arrow-up fa-3x text-primary mb-2"></i>
+            <div class="fw-semibold small">Choose Found Person Image</div>
+            <div class="text-muted" style="font-size: 0.75rem;">Frontal face portrait recommended</div>
+          </div>
+          <img id="foundPhotoPreviewImg" class="d-none" alt="Preview Image">
+        </div>
+
+        <input type="file" id="found_photo" name="found_photo" class="form-control mb-3" accept="image/*" required>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Estimated Location Found</label>
+          <input type="text" class="form-control" name="found_location" placeholder="e.g. Near 42nd St Subway, Brooklyn">
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label fw-semibold small">Observations / Physical Description</label>
+          <textarea class="form-control" name="notes" rows="2" placeholder="Apparent age, health status, notable clothing..."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold shadow-sm">
+          <i class="fa-solid fa-microchip me-1"></i> Run AI Facial Recognition Search
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Right Column: Matching Candidates Results -->
+  <div class="col-lg-7">
+    <div class="panel-card p-4 h-100">
+      <h5 class="fw-bold text-primary mb-3">
+        <i class="fa-solid fa-magnifying-glass me-2"></i> AI Matching Candidates
+        {% if matches %}
+          <span class="badge bg-success ms-2 rounded-pill">{{ matches|length }} Potential Match(es) Found</span>
+        {% endif %}
+      </h5>
+
+      {% if uploaded_photo %}
+        <div class="p-3 bg-light border rounded-3 mb-3 d-flex align-items-center gap-3">
+          <img src="/{{ uploaded_photo }}" class="rounded-3 border shadow-sm" style="width: 70px; height: 70px; object-fit: cover;" alt="Uploaded Found Person">
+          <div>
+            <div class="fw-bold text-dark">Uploaded Query Portrait</div>
+            <div class="small text-muted">Compared across registered missing person dossiers using Cosine Similarity.</div>
+          </div>
+        </div>
+      {% endif %}
+
+      {% if matches %}
+        <div class="d-flex flex-column gap-3">
+          {% for m in matches %}
+            <div class="p-3 border rounded-3 bg-light d-flex flex-wrap align-items-center justify-content-between gap-3">
+              <div class="d-flex align-items-center gap-3">
+                <img src="/{{ m.photo }}" onerror="this.src='https://placehold.co/100x100?text=Profile'" class="rounded-3 border shadow-sm" style="width: 70px; height: 70px; object-fit: cover;" alt="{{ m.full_name }}">
+                <div>
+                  <h6 class="fw-bold text-dark mb-1">{{ m.full_name }}</h6>
+                  <div class="small text-muted">Case #{{ m.case_number }} &bull; {{ m.age }} yrs &bull; {{ m.gender }}</div>
+                  <div class="small text-muted"><i class="fa-solid fa-location-dot text-danger me-1"></i> Last seen: {{ m.last_seen_location }}</div>
+                </div>
+              </div>
+
+              <div class="text-end">
+                <div class="similarity-badge mb-2">{{ m.similarity_percent }} Score</div>
+                <div>
+                  <a href="{{ url_for('police.case_detail', case_id=m.case_id) if m.case_id else '#' }}" class="btn btn-outline-primary btn-sm">
+                    Open Case Dossier &rarr;
+                  </a>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="text-center py-5 text-muted">
+          <i class="fa-solid fa-users-viewfinder fa-3x mb-3 d-block opacity-50"></i>
+          <h5>No Matching Candidates Yet</h5>
+          <p class="small mb-0">Upload a photograph on the left to compare it against active missing person records.</p>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if matches %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const now = ctx.currentTime;
+      [0, 0.22].forEach((offset, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(i === 0 ? 960 : 1320, now + offset);
+        gain.gain.setValueAtTime(0.001, now + offset);
+        gain.gain.linearRampToValueAtTime(0.30, now + offset + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.18);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + offset);
+        osc.stop(now + offset + 0.19);
+      });
+    } catch (e) {}
+  });
+</script>
+{% endif %}
+{% endblock %}
